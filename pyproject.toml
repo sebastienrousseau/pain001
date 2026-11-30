@@ -70,7 +70,7 @@ jinja2 = ">=3.1.6,<4"
 pyyaml = ">=6.0,<7.0"
 paramiko = {version = ">=5.1.0,<6", optional = true}
 cel-python = {version = ">=0.5,<0.6", optional = true}
-holidays = {version = ">=0.108,<1", optional = true}
+holidays = {version = ">=0.109,<1", optional = true}
 # camt.052, camt.053 and camt.054 for `pain001 status` (plan decision D6):
 # 0.0.26 is the first release with version ranges and without the web
 # stack in its base install.
