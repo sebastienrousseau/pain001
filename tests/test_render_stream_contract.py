@@ -41,7 +41,7 @@ def events() -> Iterator[list[MetricEvent]]:
 
 
 def _eleven_items() -> Template:
-    return Template("{% for i in r %}{{ i }}{% endfor %}")
+    return Template("{% for i in r %}{{ i }}{% endfor %}", autoescape=True)
 
 
 def test_chunks_join_to_the_render_and_report_the_duration(
