@@ -29,7 +29,7 @@ dynamic = [
 [tool.poetry]
 version = "0.0.92"
 description = "Pain001 is a Python Library for Automating ISO 20022-Compliant Payment Files Using CSV Data."
-authors = ["Sebastien Rousseau <sebastian.rousseau@gmail.com>"]
+authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 readme = "README.md"
 repository = "https://github.com/sebastienrousseau/pain001"
 homepage = "https://pain001.com"
