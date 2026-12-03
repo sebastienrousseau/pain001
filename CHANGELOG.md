@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.92] - Unreleased
+## [0.0.92] - 2026-12-03
 
 ### Security
 
@@ -39,6 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Release 0.0.92 in lockstep with the pain001 suite.
+- The weekly full mutation run's ratchet holds again. New contract
+  tests kill the mutants it flagged (in the v09 to v12 preparer,
+  payment-record coercion, lazy imports, BIC validation, batch
+  consistency, streaming and XSD limits), and `mutation-baseline.json`
+  is re-recorded from a full run of this release: 2,382 surviving
+  mutants in 446 functions, down from 5,879 in 702, a score of 91.7%.
+  The old baseline came from a run in which two leaking tests made
+  unrelated tests fail, so mutmut counted false kills.
 - Dependencies, in place of Dependabot `#417` to `#425`:
 
   | Package | From | To | Where |
