@@ -23,7 +23,8 @@ canonical forms differed.
 
 The checks run in this order, and the first that fails is the report's
 ``reason``: exactly one ``ds:Signature`` (found by namespace and name,
-not by substring), inside the document it signs; ``SignedInfo``,
+not by substring), inside the document it signs, holding signature
+syntax only (nothing inside it is signed over); ``SignedInfo``,
 ``SignatureValue``, exactly one ``Reference`` and that reference's own
 ``DigestValue`` present; a key, from the trust anchor or, when the caller
 allows it, the certificate in ``KeyInfo``; the declared algorithms on the
@@ -45,11 +46,16 @@ from pain001.security._dsig_algorithms import (
     ALLOWED_SIGNATURE_METHODS,
     verify_bytes,
 )
+from pain001.security._dsig_content import (
+    EXC_C14N_NS as EXC_C14N_NS,
+)
+from pain001.security._dsig_content import (
+    XMLDSIG_NS as XMLDSIG_NS,
+)
+from pain001.security._dsig_content import signature_content_problem
 
-XMLDSIG_NS = "http://www.w3.org/2000/09/xmldsig#"
 C14N_EXCLUSIVE = "http://www.w3.org/2001/10/xml-exc-c14n#"
 TRANSFORM_ENVELOPED = "http://www.w3.org/2000/09/xmldsig#enveloped-signature"
-EXC_C14N_NS = "http://www.w3.org/2001/10/xml-exc-c14n#"
 
 #: Digest methods a Reference may use, and the hash each one names.
 ALLOWED_DIGEST_METHODS = {
@@ -373,6 +379,9 @@ def _verify(tree: Any, key: Any | None, report: dict[str, Any]) -> None:
     from cryptography.exceptions import InvalidSignature  # noqa: PLC0415
 
     sig = _signature(tree)
+    problem = signature_content_problem(sig)
+    if problem is not None:
+        raise _Invalid(problem)
     signed_info = _one(
         sig, _ds("SignedInfo"), "Missing <SignedInfo> element in signature."
     )

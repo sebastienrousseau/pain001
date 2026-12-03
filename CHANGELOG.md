@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `verify_signature`, `verify_xml_signature` and `pain001
+  verify-signature` refuse a `ds:Signature` that holds anything but
+  `SignedInfo`, `SignatureValue` and `KeyInfo`, or any element outside
+  the XML-DSig namespaces (GHSA-vgfq-m5h2-hfw5, affecting 0.0.72 to
+  0.0.91). The enveloped transform removes the whole Signature before
+  the digest, so XML added inside it, such as a `ds:Object` holding a
+  second pain.002 report or camt.053 statement, was not signed, yet the
+  file verified against the trust anchor and `parse_pain002_report`
+  and `parse_camt053_statement` then returned the added content. Such a
+  file is now reported as not valid, with a reason naming the element.
+  Reported by Aleksandr Kovalko (@gistrec).
+
 ### Fixed
 
 - docs.pain001.com names its home page `https://docs.pain001.com/` as
