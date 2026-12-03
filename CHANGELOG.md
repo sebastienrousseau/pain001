@@ -7,10 +7,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.92] - 2026-12-03
+
+### Security
+
+- `verify_signature`, `verify_xml_signature` and `pain001
+  verify-signature` refuse a `ds:Signature` that holds anything but
+  `SignedInfo`, `SignatureValue` and `KeyInfo`, or any element outside
+  the XML-DSig namespaces (GHSA-vgfq-m5h2-hfw5, affecting 0.0.72 to
+  0.0.91). The enveloped transform removes the whole Signature before
+  the digest, so XML added inside it, such as a `ds:Object` holding a
+  second pain.002 report or camt.053 statement, was not signed, yet the
+  file verified against the trust anchor and `parse_pain002_report`
+  and `parse_camt053_statement` then returned the added content. Such a
+  file is now reported as not valid, with a reason naming the element.
+  Reported by Aleksandr Kovalko (@gistrec).
 
 ### Fixed
 
+- The ecosystem check (`make ecosystem-check` and the `check-ecosystem`
+  action the family's Suite Consistency workflows call) retries a
+  registry's HTTP 429, 5xx answer or timeout up to three times within
+  60 seconds, honouring `Retry-After`, instead of failing the run on the
+  first one. A single 429 from Maven Central failed
+  pain001-plugin-template's Suite Consistency run on 2026-11-30.
 - docs.pain001.com names its home page `https://docs.pain001.com/` as
   canonical and lists that URL in `sitemap.xml`, rather than
   `index.html`. Every link points at the root, so Search Console
@@ -19,6 +39,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Release 0.0.92 in lockstep with the pain001 suite.
+- The weekly full mutation run's ratchet holds again. New contract
+  tests kill the mutants it flagged (in the v09 to v12 preparer,
+  payment-record coercion, lazy imports, BIC validation, batch
+  consistency, streaming and XSD limits), and `mutation-baseline.json`
+  is re-recorded from a full run of this release: 2,382 surviving
+  mutants in 446 functions, down from 5,879 in 702, a score of 91.7%.
+  The old baseline came from a run in which two leaking tests made
+  unrelated tests fail, so mutmut counted false kills.
 - Dependencies, in place of Dependabot `#417` to `#425`:
 
   | Package | From | To | Where |

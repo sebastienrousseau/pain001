@@ -51,6 +51,30 @@ def test_github_token_is_sent_only_to_github_via_standard_input(
     assert calls[0][1]["timeout"] <= 125
 
 
+def test_transient_registry_failures_are_retried_within_a_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A registry's HTTP 429 is retried by curl, not reported as missing.
+
+    Maven Central answered one check with HTTP 429 and failed the run
+    (pain001-plugin-template run 46370843820). curl's --retry retries
+    429, 5xx and timeouts and honours Retry-After; --retry-max-time and
+    the process timeout keep the whole request bounded.
+    """
+    calls = runner(monkeypatch, b"jar")
+    ecosystem_audit.Client(timeout=20).get(
+        "https://repo1.maven.org/maven2/com/pain001/pain001-sdk/0.0.91/"
+        "pain001-sdk-0.0.91.jar"
+    )
+    args, kwargs = calls[0]
+    retries = int(args[args.index("--retry") + 1])
+    window = int(args[args.index("--retry-max-time") + 1])
+    assert retries == 3
+    assert window == 60
+    assert "--retry-all-errors" not in args
+    assert kwargs["timeout"] == 20 + window + 5
+
+
 @pytest.mark.parametrize(
     "url",
     [

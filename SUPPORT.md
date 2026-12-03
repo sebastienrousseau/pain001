@@ -127,7 +127,8 @@ for the exact policy. Pain001 requires **Python 3.11+**.
 
 | Version | Supported? |
 | :--- | :--- |
-| 0.0.91 (latest) | ✅ |
+| 0.0.92 (latest) | ✅ |
+| 0.0.91 | ✅ |
 | 0.0.90 | ✅ |
 | 0.0.89 | ✅ |
 | 0.0.88 | ✅ |
