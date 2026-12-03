@@ -191,7 +191,12 @@ that certificate's subject is not reported, and the CLI line ends
 
 Verification uses exclusive C14N 1.0 on the parsed document and accepts
 only the algorithms above, SHA-256 to SHA-512 digests, and a reference
-to the whole document with the enveloped transform. The certificate's
+to the whole document with the enveloped transform. The enveloped
+transform removes the ``Signature`` before the digest, so nothing inside
+it is signed: a ``Signature`` that holds anything but ``SignedInfo``,
+``SignatureValue`` and ``KeyInfo``, or any element outside the XML-DSig
+namespaces, is refused. A ``ds:Object`` (as XAdES writes) is therefore
+not accepted. The certificate's
 chain and validity dates are not checked. ``verify_xml_signature``
 requires an explicit ``public_key_pem`` or ``cert_pem``; a call without
 one raises ``ValueError``. For an explicit integrity-only check, use
