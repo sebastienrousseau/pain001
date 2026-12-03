@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The ecosystem check (`make ecosystem-check` and the `check-ecosystem`
+  action the family's Suite Consistency workflows call) retries a
+  registry's HTTP 429, 5xx answer or timeout up to three times within
+  60 seconds, honouring `Retry-After`, instead of failing the run on the
+  first one. A single 429 from Maven Central failed
+  pain001-plugin-template's Suite Consistency run on 2026-11-30.
 - docs.pain001.com names its home page `https://docs.pain001.com/` as
   canonical and lists that URL in `sitemap.xml`, rather than
   `index.html`. Every link points at the root, so Search Console

@@ -26,6 +26,11 @@ HOSTS = {
 USER_AGENT = (
     "pain001-ecosystem-audit (+https://github.com/sebastienrousseau/pain001)"
 )
+# Registries rate-limit bursts (Maven Central answered one check with
+# HTTP 429). curl's --retry retries 429, 5xx and timeouts only, and
+# honours Retry-After; no retry starts after RETRY_WINDOW seconds.
+RETRIES = 3
+RETRY_WINDOW = 60
 
 
 class Transport(Protocol):
@@ -101,6 +106,10 @@ class Client:
             "=https",
             "--max-time",
             str(self.timeout),
+            "--retry",
+            str(RETRIES),
+            "--retry-max-time",
+            str(RETRY_WINDOW),
             "--max-filesize",
             "8388608",
             "--write-out",
@@ -114,7 +123,7 @@ class Client:
                 args,
                 input=config.encode(),
                 capture_output=True,
-                timeout=self.timeout + 5,
+                timeout=self.timeout + RETRY_WINDOW + 5,
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
