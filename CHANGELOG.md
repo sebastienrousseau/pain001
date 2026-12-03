@@ -17,6 +17,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reported the root as a duplicate whose canonical Google chose
   differently, and `index.html` as a page with a redirect.
 
+### Changed
+
+- Dependencies, in place of Dependabot `#417` to `#425`:
+
+  | Package | From | To | Where |
+  | :--- | :--- | :--- | :--- |
+  | github/codeql-action | 4.39.3 | 4.39.4 | CodeQL, Scorecard and zizmor workflows, `action.yml` |
+  | ossf/scorecard-action | 2.5.0 | 2.6.0 | Scorecard workflow |
+  | certifi | 2026.10.23 | 2026.11.20 | poetry.lock, docs and release locks |
+  | pyyaml | 6.0.3 | 6.0.4 | runtime range, requirements.txt, poetry.lock, API and docs locks |
+  | fastapi | 0.163.1 | 0.165.0 | `api` extra range, poetry.lock, API lock |
+  | starlette | 1.3.1 | 1.10.0 | poetry.lock, API lock (required by fastapi 0.165.0) |
+  | holidays | 0.108 | 0.109 | optional range, poetry.lock |
+  | hypothesis | 6.170.15 | 6.170.27 | dev group, poetry.lock |
+  | types-paramiko | 5.1.0.20261030 | 5.1.0.20261125 | dev group, poetry.lock |
+  | types-pyyaml | 6.0.12.20261113 | 6.0.12.20261122 | dev group, poetry.lock |
+  | types-setuptools | 84.2.0.20261104 | 84.2.0.20261122 | poetry.lock |
+
+  Dependabot's fastapi PR failed CI because it moved the `api` extra's
+  floor to 0.165.0 while the hash-pinned API lock still installed
+  0.163.1, which `test_runtime_locks_satisfy_package_metadata` rejects;
+  the API lock now moves with it. The certifi floor stays at
+  2026.10.19, the first release fixed for GHSA-6q48-6c7w-9gw2, as
+  `tests/test_advisory_floors.py` requires: only the locks move.
+
 ## [0.0.91] - 2026-11-24
 
 ### Fixed
