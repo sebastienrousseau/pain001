@@ -7,10 +7,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.93] - Unreleased
+## [0.0.93] - 2026-12-04
 
 ### Changed
 
+- Release 0.0.93 in lockstep with the pain001 suite. It publishes
+  pain001.com, pain001-sdk-go and pain001-sdk-dotnet, whose 0.0.92
+  Release runs stopped at tag verification.
+- Package metadata, licence headers and contact instructions name the
+  GitHub noreply address instead of a personal one, and security or
+  conduct reports go through GitHub private vulnerability reporting.
+  Signing identities are unchanged, so existing signed tags still
+  verify.
 - `KEYS.asc` trusts a third maintainer signing key,
   `SHA256:YW6A305mrqvkDIkp1SY4E3K3kUlgnQx3vm3pSoYfu/0`
   (ECDSA P-256, held in Secretive on rousseau-mb-neo). It signed the
