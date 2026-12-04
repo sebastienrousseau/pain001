@@ -7,6 +7,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `KEYS.asc` trusts a third maintainer signing key,
+  `SHA256:YW6A305mrqvkDIkp1SY4E3K3kUlgnQx3vm3pSoYfu/0`
+  (ECDSA P-256, held in Secretive on rousseau-mb-neo). It signed the
+  v0.0.92 tag but was not in the key list at that commit, so
+  `git verify-tag v0.0.92` fails against the `KEYS.asc` the tag points
+  at and succeeds against this one.
+- The release wheel can be rebuilt byte for byte. `[build-system]`
+  pins `poetry-core==2.5.0`, the version
+  `.github/requirements/release.txt` locks, and the tag build uses
+  that locked backend instead of the one bundled with Poetry. The
+  build also makes a second wheel from the source tree and fails
+  unless it is identical to the wheel built from the sdist. That step
+  lives in `.github/actions/build-dist`, which a new `dist` CI job
+  also runs on every branch and pull request, so the release build is
+  proven before a tag exists rather than first run on one. Its first
+  run found that `.github/requirements/release.txt`, compiled on
+  macOS, lacked keyring's Linux-only dependencies, so
+  `pip --require-hashes` refused it on the runner; it is now compiled
+  with `uv pip compile --universal`, which adds them with platform
+  markers and moves no existing pin.
+  The 0.0.92 wheel on PyPI rebuilds identically from the `v0.0.92`
+  tag with poetry-core 2.4.0, the version that built it.
+- The Python classifiers are declared (3.11 to 3.14, the versions CI
+  tests) rather than derived by the backend, which with poetry-core
+  2.5.0 would also claim 3.15. On 3.15, `google-re2` has no wheel
+  and does not build from source, so the development environment
+  cannot be installed there and CI does not test it.
+
 ## [0.0.92] - 2026-12-03
 
 ### Security

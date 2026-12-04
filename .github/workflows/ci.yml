@@ -200,6 +200,35 @@ jobs:
           RESULT: ${{ needs.quality-gate.result }}
         run: test "$RESULT" = success
 
+  # 3b. RELEASE BUILD CHECK (every branch and pull request)
+  #
+  # Runs the tag build's own build step, so a change to the build, the
+  # backend pin or the package layout is proven before a tag exists:
+  # the wheel must rebuild byte for byte and pass the metadata checks.
+  dist:
+    name: 📦 Release build (reproducible)
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: ❯ Read the package version
+        id: version
+        run: |
+          set -euo pipefail
+          echo "version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["poetry"]["version"])')" >> "$GITHUB_OUTPUT"
+      - name: ❯ Build & Metadata Check
+        uses: ./.github/actions/build-dist # zizmor: ignore[self-repository] actionlint rejects $/
+        with:
+          version: ${{ steps.version.outputs.version }}
+
   # 4a. RELEASE BUILD (Only on Tags)
   #
   # Builds the distributions, the SBOMs and the facts file, hashes them,
@@ -255,11 +284,9 @@ jobs:
       - run: poetry install --no-interaction --all-extras
 
       - name: ❯ Build & Metadata Check
-        run: |
-          poetry build
-          poetry run twine check dist/*
-          python scripts/inspect_release.py --name pain001 --project pain001 \
-            --version "${GITHUB_REF_NAME#v}" --dist dist --output .release
+        uses: ./.github/actions/build-dist # zizmor: ignore[self-repository] actionlint rejects $/
+        with:
+          version: ${{ steps.release_notes.outputs.version }}
 
       - name: ❯ Generate SBOM (CycloneDX + SPDX)
         # Enterprise vulnerability-management tools (Snyk, Black Duck,

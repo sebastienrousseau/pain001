@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Build the pain001 distributions
+description: >-
+  Build the sdist and wheel with the hash-locked backend that
+  [build-system] pins, prove the wheel rebuilds byte for byte, and
+  check the distributions' metadata. The tag build and the pull-request
+  check both run this, so a pull request exercises the exact release
+  build.
+inputs:
+  version:
+    description: The version the distributions must carry
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Build, rebuild and check
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      # Not `poetry build`: that uses the poetry-core bundled with
+      # Poetry, so up to 0.0.92 only that exact Poetry could rebuild
+      # the wheel byte for byte. The wheel comes from the sdist; a
+      # second wheel straight from the tree must be identical.
+      run: |
+        set -euo pipefail
+        tools="$RUNNER_TEMP/release-tools"
+        python -m venv "$tools"
+        "$tools/bin/pip" install --quiet --require-hashes -r .github/requirements/release.txt
+        PIP_NO_INDEX=1 "$tools/bin/python" -m build --no-isolation --outdir dist .
+        PIP_NO_INDEX=1 "$tools/bin/python" -m build --no-isolation --wheel \
+          --outdir "$RUNNER_TEMP/rebuild" .
+        for wheel in dist/*.whl; do
+          cmp "$wheel" "$RUNNER_TEMP/rebuild/$(basename "$wheel")"
+          echo "rebuilt byte for byte: $(basename "$wheel")"
+        done
+        "$tools/bin/twine" check dist/*
+        python scripts/inspect_release.py --name pain001 --project pain001 \
+          --version "$VERSION" --dist dist --output .release
+        (cd dist && sha256sum -- *)
