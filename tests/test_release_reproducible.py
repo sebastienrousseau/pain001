@@ -50,18 +50,39 @@ def test_the_build_backend_is_the_one_the_release_tools_lock() -> None:
     assert PYPROJECT["build-system"]["requires"] == [f"poetry-core=={locked}"]
 
 
-def test_the_tag_build_uses_the_locked_backend() -> None:
-    """The release job builds from release.txt, never ``poetry build``."""
-    run = "\n".join(s.get("run", "") for s in JOBS["build"]["steps"])
+ACTION = "./.github/actions/build-dist"
+BUILD: dict[str, Any] = yaml.load(
+    (ROOT / ".github/actions/build-dist/action.yml").read_text("utf-8"),
+    Loader=yaml.BaseLoader,
+)
+
+
+def _build_steps(job: str) -> list[dict[str, Any]]:
+    return [s for s in JOBS[job]["steps"] if s.get("uses") == ACTION]
+
+
+def test_the_build_uses_the_locked_backend() -> None:
+    """The shared build installs release.txt, never ``poetry build``."""
+    run = "\n".join(s.get("run", "") for s in BUILD["runs"]["steps"])
     assert "--require-hashes -r .github/requirements/release.txt" in run
     assert "-m build --no-isolation" in run
     assert "poetry build" not in run
 
 
-def test_the_tag_build_proves_the_wheel_rebuilds() -> None:
-    """A wheel built from the tree equals the one built from the sdist."""
-    run = "\n".join(s.get("run", "") for s in JOBS["build"]["steps"])
-    assert "cmp " in run
+def test_the_build_proves_the_wheel_rebuilds() -> None:
+    """A wheel built from the tree must equal the one built from the sdist."""
+    run = "\n".join(s.get("run", "") for s in BUILD["runs"]["steps"])
+    assert "set -euo pipefail" in run
+    assert 'cmp "$wheel"' in run
+
+
+def test_the_tag_build_and_the_pull_request_check_share_it() -> None:
+    """A pull request runs the release's own build step before any tag."""
+    assert len(_build_steps("build")) == 1
+    assert len(_build_steps("dist")) == 1
+    assert "poetry build" not in str(JOBS["build"]["steps"])
+    assert JOBS["dist"]["if"] == "${{ !startsWith(github.ref, 'refs/tags/') }}"
+    assert JOBS["dist"]["permissions"] == {"contents": "read"}
 
 
 def test_the_python_classifiers_are_the_tested_versions() -> None:

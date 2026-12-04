@@ -22,7 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.github/requirements/release.txt` locks, and the tag build uses
   that locked backend instead of the one bundled with Poetry. The
   build also makes a second wheel from the source tree and fails
-  unless it is identical to the wheel built from the sdist.
+  unless it is identical to the wheel built from the sdist. That step
+  lives in `.github/actions/build-dist`, which a new `dist` CI job
+  also runs on every branch and pull request, so the release build is
+  proven before a tag exists rather than first run on one.
   The 0.0.92 wheel on PyPI rebuilds identically from the `v0.0.92`
   tag with poetry-core 2.4.0, the version that built it.
 - The Python classifiers are declared (3.11 to 3.14, the versions CI
