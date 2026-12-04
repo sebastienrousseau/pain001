@@ -7,6 +7,17 @@
 name = "pain001"
 license = "Apache-2.0 OR MIT"
 license-files = ["LICENSE", "LICENSE-APACHE", "LICENSE-MIT"]
+# Declared, not derived: Poetry would list every Python version its
+# own release knows that requires-python allows, so the wheel's claim
+# (and its bytes) would change with the backend. These are the
+# versions the CI quality-gate matrix tests.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 # Everything else still comes from [tool.poetry] below; declaring it
 # dynamic keeps Poetry authoritative for those fields.
 dynamic = [
@@ -21,7 +32,6 @@ dynamic = [
     "description",
     "authors",
     "keywords",
-    "classifiers",
     "urls",
     "scripts",
 ]
@@ -181,7 +191,10 @@ myst-parser = "^5.2.0"
 soupsieve = {version = ">=4.1.1", python = ">=3.11.5"}
 
 [build-system]
-requires = ["poetry-core"]
+# One backend, the version .github/requirements/release.txt and
+# bootstrap.txt lock: the wheel's WHEEL file names it, so a rebuild
+# with any other version is not byte-identical to the release.
+requires = ["poetry-core==2.5.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]

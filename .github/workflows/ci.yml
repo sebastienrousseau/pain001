@@ -255,9 +255,23 @@ jobs:
       - run: poetry install --no-interaction --all-extras
 
       - name: ❯ Build & Metadata Check
+        # Built with the hash-locked backend that [build-system] pins,
+        # not `poetry build`: that uses the poetry-core bundled with
+        # Poetry, so up to 0.0.92 only that exact Poetry could rebuild
+        # the wheel byte for byte. The wheel comes from the sdist; a
+        # second wheel straight from the tree must be identical.
         run: |
-          poetry build
-          poetry run twine check dist/*
+          set -euo pipefail
+          tools="$RUNNER_TEMP/release-tools"
+          python -m venv "$tools"
+          "$tools/bin/pip" install --quiet --require-hashes -r .github/requirements/release.txt
+          PIP_NO_INDEX=1 "$tools/bin/python" -m build --no-isolation --outdir dist .
+          PIP_NO_INDEX=1 "$tools/bin/python" -m build --no-isolation --wheel \
+            --outdir "$RUNNER_TEMP/rebuild" .
+          for wheel in dist/*.whl; do
+            cmp "$wheel" "$RUNNER_TEMP/rebuild/$(basename "$wheel")"
+          done
+          "$tools/bin/twine" check dist/*
           python scripts/inspect_release.py --name pain001 --project pain001 \
             --version "${GITHUB_REF_NAME#v}" --dist dist --output .release
 
