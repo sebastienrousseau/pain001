@@ -9,7 +9,8 @@ in the table below; older 0.0.x versions do not receive them.
 
 | Version | Status | Receives security fixes? |
 | :--- | :--- | :--- |
-| `0.0.92` (latest) | Current | ✅ Yes |
+| `0.0.93` (latest) | Current | ✅ Yes |
+| `0.0.92` | Prior | ✅ Yes |
 | `0.0.91` | Prior | ✅ Yes |
 | `0.0.90` | Prior | ✅ Yes |
 | `0.0.89` | Prior | ✅ Yes |
