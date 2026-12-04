@@ -25,7 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unless it is identical to the wheel built from the sdist. That step
   lives in `.github/actions/build-dist`, which a new `dist` CI job
   also runs on every branch and pull request, so the release build is
-  proven before a tag exists rather than first run on one.
+  proven before a tag exists rather than first run on one. Its first
+  run found that `.github/requirements/release.txt`, compiled on
+  macOS, lacked keyring's Linux-only dependencies, so
+  `pip --require-hashes` refused it on the runner; it is now compiled
+  with `uv pip compile --universal`, which adds them with platform
+  markers and moves no existing pin.
   The 0.0.92 wheel on PyPI rebuilds identically from the `v0.0.92`
   tag with poetry-core 2.4.0, the version that built it.
 - The Python classifiers are declared (3.11 to 3.14, the versions CI

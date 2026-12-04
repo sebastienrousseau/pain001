@@ -3,8 +3,10 @@
 # `git archive` of the release commit and check their metadata before a
 # tag exists. Constrained to the bootstrap build backends so the
 # preflight builds with the same pins as the offline SDK build.
-# Compiled with hashes:
-#   pip-compile --allow-unsafe --generate-hashes --output-file=release.txt --strip-extras release.in
+# Compiled universally, so the lock holds keyring's Linux-only
+# dependencies (SecretStorage, jeepney) as well as macOS's: a lock
+# compiled on macOS alone fails `pip --require-hashes` on the runner.
+#   uv pip compile --generate-hashes --universal --python-version 3.12 .github/requirements/release.in -o .github/requirements/release.txt
 -c bootstrap.txt
 build
 poetry-core
