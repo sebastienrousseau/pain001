@@ -7,7 +7,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.94] - Unreleased
+## [0.0.94] - 2026-12-05
+
+### Changed
+
+- Release 0.0.94 in lockstep with the pain001 suite. The library is
+  unchanged beyond its version. The suite release carries
+  pain001-loader-mt101's lint and test locks agreeing on one rpds-py,
+  and pain001.com's contact form, accessibility fixes and a corrected
+  privacy statement on `/try/`.
 
 ## [0.0.93] - 2026-12-04
 
