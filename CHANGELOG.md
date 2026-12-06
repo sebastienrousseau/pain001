@@ -7,6 +7,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.95] - 2026-12-06
+
+### Changed
+
+- Release 0.0.95 in lockstep with the pain001 suite. The library is
+  unchanged beyond its version. The suite release carries the
+  dependency advisories that arrived after 0.0.94: filelock 4.3.3 in
+  pain001-mockbank's image and fuzz toolchain, and minimatch 11.0.10
+  in pain001-lsp's VS Code extension and pain001.com's build tools.
+
 ## [0.0.94] - 2026-12-05
 
 ### Changed
