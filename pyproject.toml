@@ -37,7 +37,7 @@ dynamic = [
 ]
 
 [tool.poetry]
-version = "0.0.95"
+version = "0.0.96"
 description = "Pain001 is a Python Library for Automating ISO 20022-Compliant Payment Files Using CSV Data."
 authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 readme = "README.md"
@@ -271,7 +271,7 @@ line-length = 79
 target-version = "py311"
 # tests/test_suite_conformance.py carries a sha256 of its own bytes, so
 # any reformatter rewriting it invalidates the check it exists to make.
-extend-exclude = [".github/*.md", "*.md", "docs/**/*.md", "releases/**/*.md", "tmp_env", ".venv", ".eggs", "tests/test_suite_conformance.py"]
+extend-exclude = [".github/*.md", "*.md", "docs/**/*.md", "releases/**/*.md", "tmp_env", ".venv", ".eggs", "tests/test_suite_conformance*.py"]
 
 [tool.ruff.lint]
 select = [
