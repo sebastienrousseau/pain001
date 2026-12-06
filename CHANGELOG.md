@@ -7,9 +7,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.96] - Unreleased
+## [0.0.96] - 2026-12-06
 
 ### Changed
+
+- Release 0.0.96 in lockstep with the pain001 suite. The library is
+  unchanged; the suite release carries the five SDKs' suite
+  consistency workflow and pain001.com's accessibility fixes.
 
 - The shared suite conformance file is split by theme into
   `tests/test_suite_conformance.py` (versioning, the coverage gate, the
