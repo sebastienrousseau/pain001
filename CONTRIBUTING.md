@@ -63,7 +63,8 @@ SFTP tests need permission to bind localhost sockets, not a bank connection.
 - Regenerate bundled examples and database mirrors with `make xml-examples`
   when their source changes. Keep generated schemas, SDKs and lockfiles tied
   to their generators, not manual edits.
-- Do not modify the vendored `tests/test_suite_conformance.py` locally.
+- Do not modify the vendored `tests/test_suite_conformance.py` or
+  `tests/test_suite_conformance_tooling.py` locally.
 
 ## Documentation
 
