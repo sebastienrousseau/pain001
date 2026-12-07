@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `_dev_spec` is split into helpers to bring it under the complexity
   ceilings, and a new check fails if either file goes missing.
 
+- Dependency updates from Dependabot #433 to #441: codeql-action
+  4.39.5, lxml 6.2.1 (the `sign` and `fast` extras), redis 8.2.0 (the
+  `redis` extra), uvicorn 0.56.0 (the `api` extra, and its hashed CI
+  lock), and the development tools diff-cover 11.0.5, fakeredis
+  2.41.0, filelock 4.3.3, httpx 0.29.0 and mutmut 3.10.0.
+
 ## [0.0.95] - 2026-12-06
 
 ### Changed
