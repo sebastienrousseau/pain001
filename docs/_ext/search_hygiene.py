@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Keep docs.pain001.com crawlable without dead or duplicate URLs.
 
-GitHub Pages cannot issue server redirects, so each retired URL gets a
-static stub that meta-refreshes to the page that replaced it and names
-that page as canonical. Pages a search engine should not index (the
+Each retired URL gets a static stub that meta-refreshes to the page that
+replaced it and names that page as canonical, so the redirect needs no
+zone rule. URLs carry no ``.html``: Workers static assets
+(``html_handling`` ``auto-trailing-slash``) answers ``/page.html`` with a
+redirect to ``/page``, so canonicals, the sitemap and every link name
+``/page`` (``html_link_suffix = ""``) and ``/dir/`` for a directory's
+index. Pages a search engine should not index (the
 viewcode ``_modules`` sources, the search page and the generated
 indexes) carry ``noindex, follow``. ``sitemap.xml`` lists only the
 indexable documents, so it never names a stub or a ``noindex`` page.
@@ -12,10 +16,14 @@ indexable documents, so it never names a stub or a ``noindex`` page.
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+# A link to a directory's index page (``evidence/index``, ``../index``):
+# the Worker redirects /dir/index to /dir/, so name /dir/ directly.
+INDEX_LINK = re.compile(r'href="((?:[^"#:]*/)?)index(#[^"]*)?"')
 NOINDEX_PREFIXES = ("_modules/",)
 NOINDEX_PAGES = frozenset({"genindex", "py-modindex", "search"})
 ROBOTS_META = '<meta name="robots" content="noindex, follow" />\n'
@@ -26,6 +34,19 @@ def is_noindex(pagename: str) -> bool:
     return pagename in NOINDEX_PAGES or pagename.startswith(NOINDEX_PREFIXES)
 
 
+def clean_path(pagename: str) -> str:
+    """Return the served path of ``pagename``, relative to the site root.
+
+    ``index`` is the root, ``dir/index`` is ``dir/`` and any other page
+    is its name without a suffix, the form the Worker serves with a 200.
+    """
+    if pagename == "index":
+        return ""
+    if pagename.endswith("/index"):
+        return pagename.removesuffix("index")
+    return pagename
+
+
 def page_url(base_url: str, pagename: str) -> str:
     """Return the canonical URL of ``pagename``: the site root for the home.
 
@@ -33,13 +54,27 @@ def page_url(base_url: str, pagename: str) -> str:
     sitemap entry do too; naming ``index.html`` made Search Console
     report the root as a duplicate with a different canonical.
     """
-    return base_url if pagename == "index" else base_url + pagename + ".html"
+    return base_url + clean_path(pagename)
+
+
+def target_path(target: str) -> str:
+    """Return a redirect target (``page.html#anchor``) as a served path."""
+    page, hash_, anchor = target.partition("#")
+    return clean_path(page.removesuffix(".html")) + hash_ + anchor
+
+
+def rewrite_index_links(text: str) -> str:
+    """Point every relative link to ``<dir>/index`` at ``<dir>/``."""
+    return INDEX_LINK.sub(
+        lambda m: f'href="{m.group(1) or "./"}{m.group(2) or ""}"', text
+    )
 
 
 def render_stub(base_url: str, target: str) -> str:
     """Return the HTML of a redirect stub pointing at ``target``."""
-    canonical = html.escape(base_url + target.split("#", 1)[0])
-    url = html.escape("/" + target)
+    path = target_path(target)
+    canonical = html.escape(base_url + path.split("#", 1)[0])
+    url = html.escape("/" + path)
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en">\n'
@@ -93,7 +128,7 @@ def _page_context(
         context["metatags"] = context.get("metatags", "") + ROBOTS_META
         # A noindex page that names itself canonical sends mixed signals.
         context["pageurl"] = None
-    elif pagename == "index":
+    else:
         context["pageurl"] = page_url(app.config.html_baseurl, pagename)
 
 
@@ -107,6 +142,11 @@ def _write_outputs(app: Any, exception: Exception | None) -> None:
     problems = check_redirects(redirects, pagenames)
     if problems:
         raise RuntimeError("; ".join(problems))
+    for page in outdir.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        rewritten = rewrite_index_links(text)
+        if rewritten != text:
+            page.write_text(rewritten, encoding="utf-8")
     for source, target in redirects.items():
         stub = outdir / source
         stub.parent.mkdir(parents=True, exist_ok=True)

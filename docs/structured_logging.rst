@@ -606,6 +606,6 @@ Automatically log comprehensive summary at process completion:
 Next Steps
 ==========
 
-- Review `Usage Guide <usage.html>`_ for integration examples
-- Check `Examples <examples.html>`_ for real-world patterns
-- See `API Reference <modules.html>`_ for detailed function signatures
+- Review :doc:`Usage Guide <usage>` for integration examples
+- Check :doc:`Examples <examples>` for real-world patterns
+- See :doc:`API Reference <modules>` for detailed function signatures

@@ -7,6 +7,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- docs.pain001.com is served by Cloudflare Workers static assets
+  instead of GitHub Pages. `wrangler.jsonc` defines the
+  `pain001-docs-preview` Worker on workers.dev and, under
+  `env.production`, `pain001-docs` on the route `docs.pain001.com/*`.
+  `docs.yml` still builds the manual with warnings as errors, then calls
+  the new `deploy-cloudflare.yml`: a preview from `feat/**` pushes,
+  production from `main`, and a wrangler dry run on pull requests.
+- The manual's URLs drop `.html` (`html_link_suffix = ""`), because the
+  Worker answers `/page.html` with a redirect to `/page`. Canonicals,
+  the sitemap, the retired-URL stubs and links to a directory's index
+  (`/evidence/`) name the URL the Worker serves with a 200, and a
+  missing page answers with `docs/_extra/404.html` and status 404.
+- The README and OPERATIONS.md link the interactive API reference at
+  `https://docs.pain001.com/api-reference`; the
+  `sebastienrousseau.github.io/pain001` address served by GitHub Pages
+  is retired.
+
 ## [0.0.96] - 2026-12-06
 
 ### Changed

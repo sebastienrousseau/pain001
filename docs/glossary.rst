@@ -199,10 +199,10 @@ Glossary
 See Also
 ========
 
-- `Installation <installation.html>`_
-- `Usage Guide <usage.html>`_
-- `FAQ <faq.html>`_
-- `Configuration <configuration.html>`_
+- :doc:`Installation <installation>`
+- :doc:`Usage Guide <usage>`
+- :doc:`FAQ <faq>`
+- :doc:`Configuration <configuration>`
 
 Further Resources
 =================

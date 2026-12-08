@@ -67,7 +67,7 @@ them.
 The OpenAPI schema is hosted as an interactive
 [Scalar](https://scalar.com) page on the docs site:
 
-- **<https://sebastienrousseau.github.io/pain001/api-reference.html>**
+- **<https://docs.pain001.com/api-reference>**
 
 The same page is reachable on a running server at `/api/reference`,
 and the raw OpenAPI document is at `/openapi.json`. The hosted page
