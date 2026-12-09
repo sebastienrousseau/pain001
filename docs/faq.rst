@@ -44,7 +44,7 @@ The easiest way is via pip:
 
     pip install pain001
 
-See the `Installation Guide <installation.html>`_ for other methods.
+See the :doc:`Installation Guide <installation>` for other methods.
 
 **I get "ModuleNotFoundError: No module named 'pain001'"**
 
@@ -96,7 +96,7 @@ Yes, your CSV must have:
 - Valid IBANs and BICs
 - Amounts greater than zero
 
-See `Configuration <configuration.html>`_ for field specifications.
+See :doc:`Configuration <configuration>` for field specifications.
 
 **What ISO 20022 versions does Pain001 support?**
 
@@ -122,7 +122,7 @@ Yes. Pain001 can:
 A file over 10 MiB that fails the schema reports its first violation
 (element and reason); a smaller one lists every violation.
 
-See `Examples <examples.html>`_ for batch processing examples.
+See :doc:`Examples <examples>` for batch processing examples.
 
 **How do I process multiple payment files?**
 
@@ -464,8 +464,8 @@ Yes! See CONTRIBUTING.md for guidelines.
 See Also
 ========
 
-- `Installation Guide <installation.html>`_
-- `Usage Guide <usage.html>`_
-- `Configuration <configuration.html>`_
-- `Examples <examples.html>`_
-- `API Reference <modules.html>`_
+- :doc:`Installation Guide <installation>`
+- :doc:`Usage Guide <usage>`
+- :doc:`Configuration <configuration>`
+- :doc:`Examples <examples>`
+- :doc:`API Reference <modules>`

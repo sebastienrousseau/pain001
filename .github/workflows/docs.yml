@@ -7,12 +7,16 @@ on:
   push:
     branches:
       - main
+      - "feat/**"
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yml'
       - 'pain001/__init__.py'
       - 'pyproject.toml'
       - 'poetry.lock'
+      - 'wrangler.jsonc'
+      - 'worker/**'
+      - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
   workflow_call:
 
@@ -20,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "pages"
+  group: docs-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -67,22 +71,24 @@ jobs:
           python -c "import json; json.load(open('docs/_build/html/openapi.json'))"
 
       - name: ❯ Upload artifact 📤
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: 'docs/_build/html'
+          name: docs-site
+          path: docs/_build/html
+          if-no-files-found: error
+          retention-days: 7
 
+  # Workers static assets (wrangler.jsonc): a feat/** push deploys the
+  # pain001-docs-preview Worker on workers.dev, main deploys pain001-docs
+  # on docs.pain001.com.
   deploy:
     name: deploy # the job id, so the check name stays the same
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    permissions:
-      pages: write # publish the site to GitHub Pages
-      id-token: write # prove the deployment's origin to Pages
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/'))
     needs: build
-    steps:
-      - name: ❯ Deploy to GitHub Pages 🚀
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-cloudflare.yml # zizmor: ignore[self-repository] actionlint rejects $/
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

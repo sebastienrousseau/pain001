@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/sebastienrousseau/pain001/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/pain001/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
   <a href="https://pypi.org/project/pain001/"><img src="https://img.shields.io/pypi/v/pain001?style=for-the-badge&color=fc8d62&logo=python" alt="Registry" height="28" /></a>
-  <a href="https://sebastienrousseau.github.io/pain001/api-reference.html"><img src="https://img.shields.io/badge/docs-API?style=for-the-badge&labelColor=555555&logo=readthedocs" alt="Docs" height="28" /></a>
+  <a href="https://docs.pain001.com/api-reference"><img src="https://img.shields.io/badge/docs-API?style=for-the-badge&labelColor=555555&logo=readthedocs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/pain001"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/pain001?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/pain001/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Python-3.11%2B-93450a.svg?style=for-the-badge&logo=python" alt="Python 3.11 or newer" height="28" /></a>
@@ -241,7 +241,7 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
 - Run REST with `pain001 serve`, MCP with `pain001 mcp`, or the CSV language server
   with `pain001-lsp-builtin`, after installing the corresponding extras.
 - Generate typed clients from `openapi.json`; see the
-  [public API reference](https://sebastienrousseau.github.io/pain001/api-reference.html).
+  [public API reference](https://docs.pain001.com/api-reference).
 - Browse the [example corpus](docs/corpus.md), [JSON twins](docs/twins.md), and
   [message deltas](docs/message-deltas.md). Confidence/provenance records describe
   the evidence for each scenario; they do not certify a bank's acceptance.
@@ -334,7 +334,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 [What is pain.001?](https://pain001.com/pain-001/) ·
 [User manual](https://docs.pain001.com) ·
-[API reference](https://sebastienrousseau.github.io/pain001/api-reference.html) ·
+[API reference](https://docs.pain001.com/api-reference) ·
 [Developer guide](DEVELOPMENT.md) ·
 [Ecosystem map](#the-pain001-ecosystem)
 

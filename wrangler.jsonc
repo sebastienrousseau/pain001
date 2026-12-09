@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+//
+// Serves the Sphinx manual that docs.yml builds into docs/_build/html
+// from Cloudflare (Workers static assets). The top level deploys a
+// preview to workers.dev only; the production environment also takes
+// over docs.pain001.com.
+{
+  "name": "pain001-docs-preview",
+  "compatibility_date": "2026-11-30",
+  "main": "worker/notFound.js",
+  "assets": {
+    "directory": "./docs/_build/html",
+    "binding": "ASSETS",
+    "run_worker_first": ["/404", "/404/"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "pain001-docs",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "docs.pain001.com/*", "zone_name": "pain001.com" }
+      ]
+    }
+  }
+}

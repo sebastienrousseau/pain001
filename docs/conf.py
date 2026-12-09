@@ -63,12 +63,16 @@ html_static_path = ["_static"]
 # Absolute site root: Sphinx emits <link rel="canonical"> from it, and
 # search_hygiene builds sitemap.xml and the redirect stubs against it.
 html_baseurl = "https://docs.pain001.com/"
-# robots.txt, copied verbatim into the output root.
+# robots.txt and the 404 page, copied verbatim into the output root.
 html_extra_path = ["_extra"]
+# Links, canonicals and search results name /page, never /page.html:
+# Workers static assets (wrangler.jsonc, auto-trailing-slash) answers
+# /page.html with a redirect to /page and serves /page with a 200.
+html_link_suffix = ""
 
-# Retired URLs and the page that replaced each. GitHub Pages cannot
-# issue server redirects, so search_hygiene writes a stub at every old
-# path that meta-refreshes to its target and names it as canonical.
+# Retired URLs and the page that replaced each. search_hygiene writes a
+# stub at every old path that meta-refreshes to its target and names it
+# as canonical, so no zone redirect rule is needed.
 # Targets are indexable API pages, never the noindex _modules sources.
 # The build fails if a source is still built or a target is not.
 _TEMPLATE_PAGES = [

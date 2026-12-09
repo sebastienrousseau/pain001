@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS_WORKFLOW = ROOT / ".github" / "workflows" / "docs.yml"
 STATIC_HTML = ROOT / "docs" / "_static" / "api-reference.html"
 EXPORT_SCRIPT = ROOT / "scripts" / "export_openapi.py"
-PUBLIC_URL = "https://sebastienrousseau.github.io/pain001/api-reference.html"
+PUBLIC_URL = "https://docs.pain001.com/api-reference"
 
 
 def test_export_openapi_script_present() -> None:
@@ -78,9 +78,10 @@ def test_static_reference_page_present_and_embeds_scalar() -> None:
 def test_docs_workflow_exports_openapi_and_stages_scalar() -> None:
     """docs.yml must export openapi.json and stage the Scalar page.
 
-    Criteria 1, 5 + 6 of issue #174: the deploy job runs on
-    `main` only (not fork PRs), exports the schema, and stages the
-    Scalar HTML into the published site.
+    Criteria 1, 5 + 6 of issue #174: the deploy job runs on pushes to
+    `main` (production) and `feat/**` (the workers.dev preview), never
+    on pull requests, exports the schema, and stages the Scalar HTML
+    into the published site.
     """
     text = DOCS_WORKFLOW.read_text(encoding="utf-8")
     # Schema export.
@@ -93,19 +94,19 @@ def test_docs_workflow_exports_openapi_and_stages_scalar() -> None:
     deploy = text.split("\n  deploy:\n", 1)[1]
     assert (
         "if: github.event_name != 'pull_request' "
-        "&& github.ref == 'refs/heads/main'" in deploy
+        "&& (github.ref == 'refs/heads/main' "
+        "|| startsWith(github.ref, 'refs/heads/feat/'))" in deploy
     )
 
 
 def test_documented_public_url_is_well_formed() -> None:
-    """README and OPERATIONS link to a well-formed Pages URL.
+    """README and OPERATIONS link to a well-formed docs-site URL.
 
-    Criterion 4 of issue #174 (link-check).
+    Criterion 4 of issue #174 (link-check). The Worker serving
+    docs.pain001.com answers /api-reference.html with a redirect to
+    /api-reference, so the documented URL has no suffix.
     """
-    url_pattern = re.compile(
-        r"^https://[a-zA-Z0-9.-]+\.github\.io/[a-zA-Z0-9_-]+"
-        r"/api-reference\.html$"
-    )
+    url_pattern = re.compile(r"^https://docs\.pain001\.com/api-reference$")
     assert url_pattern.match(PUBLIC_URL), f"URL malformed: {PUBLIC_URL}"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     ops = (ROOT / "OPERATIONS.md").read_text(encoding="utf-8")
