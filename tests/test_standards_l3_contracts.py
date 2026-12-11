@@ -17,7 +17,8 @@ from scripts.check_links import (
 from scripts.gen_cli_docs import render_completion, render_manpage
 from scripts.replay_fuzz_corpus import main as replay_fuzz_main
 
-ROOT = Path(__file__).resolve().parents[1]
+_HERE = Path(__file__).resolve().parents[1]
+ROOT = _HERE.parent if _HERE.name == "mutants" else _HERE
 
 
 def test_compliance_declaration_is_l3_core() -> None:

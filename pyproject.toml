@@ -443,4 +443,5 @@ also_copy = [
     "action.yml", ".pre-commit-hooks.yaml",
     # tests/test_standards_l3_contracts.py reads L3 compliance and packaging surfaces.
     ".compliance.yml", "GNUmakefile", "dependency-baseline.json", "fuzz", "pkg",
+    "AGENTS.md", "DCO.txt", "MAINTAINERS.md", "CODE_OF_CONDUCT.md",
 ]
