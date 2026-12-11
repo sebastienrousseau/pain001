@@ -38,7 +38,7 @@ def test_readme_images_come_exclusively_from_cloudcdn_or_shields() -> None:
         assert url.startswith(
             ("https://cloudcdn.pro/", "https://img.shields.io/")
         ), url
-    assert "https://cloudcdn.pro/pain001/v1/images/demo-0.0.97.gif" in images
+    assert "https://cloudcdn.pro/pain001/v1/images/demo-0.0.98.gif" in images
 
 
 def test_implementation_plan_exists_and_has_canonical_title() -> None:

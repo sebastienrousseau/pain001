@@ -7,6 +7,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.98] - 2026-12-11
+
+### Changed
+
+- Release 0.0.98 in lockstep with the pain001 suite, harmonising primary `README.md` structure, accuracy, tone of voice, 14-repository ecosystem tables, live documentation links, and `rel="author"` attribution across all fourteen repositories under `standards` v0.0.19.
+- Publish canonical per-repository logos (`clients/<project>/v1/logos/<project>.svg`) and immutable `demo-0.0.98.gif` recordings across `cloudcdn.pro` for every repository in the ecosystem, including `pain001.github.io`.
+
 ## [0.0.97] - 2026-12-11
 
 ### Added

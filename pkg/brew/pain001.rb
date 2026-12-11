@@ -4,7 +4,7 @@ class Pain001 < Formula
 
   desc "Generate and validate ISO 20022 payment files from tabular data"
   homepage "https://pain001.com"
-  url "https://files.pythonhosted.org/packages/source/p/pain001/pain001-0.0.97.tar.gz"
+  url "https://files.pythonhosted.org/packages/source/p/pain001/pain001-0.0.98.tar.gz"
   license any_of: ["Apache-2.0", "MIT"]
 
   depends_on "python@3.12"
@@ -14,6 +14,6 @@ class Pain001 < Formula
   end
 
   test do
-    assert_match "0.0.97", shell_output("#{bin}/pain001 --version")
+    assert_match "0.0.98", shell_output("#{bin}/pain001 --version")
   end
 end

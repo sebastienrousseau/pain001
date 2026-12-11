@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 Package: python3-pain001
-Version: 0.0.97-1
+Version: 0.0.98-1
 Section: python
 Priority: optional
 Architecture: all
