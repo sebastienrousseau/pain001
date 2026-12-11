@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/pain001/main/.github/demo.gif" alt="pain001 demo: write the starter payments.csv, validate it, generate an XSD-validated pain.001.001.03 file and show its group header" width="100%" />
+  <img src="https://cloudcdn.pro/pain001/v1/images/demo-0.0.97.gif" alt="pain001 demo: write the starter payments.csv, validate it, generate an XSD-validated pain.001.001.03 file and show its group header" width="100%" />
 </p>
 
 ---
@@ -29,7 +29,7 @@
 
 **Getting started**
 
-- [Install](#install): PyPI, source, Docker and the GitHub Action
+- [Install](#install): PyPI, source, make install, Docker and the GitHub Action
 - [Requirements](#requirements): toolchain floor, platforms
 - [Quick Start](#quick-start): scaffold, validate and generate synthetic payments
 
@@ -65,7 +65,7 @@
 python -m pip install pain001
 ```
 
-> **Latest release: v0.0.96**: ISO 20022 pain.001 and pain.008 files
+> **Latest release: v0.0.97**: ISO 20022 pain.001 and pain.008 files
 > generated from CSV, SQLite, JSON, JSON Lines and Parquet and validated
 > against the official XSD, for Python 3.11+. Each companion publication
 > is verified separately by the ecosystem audit.
@@ -75,10 +75,11 @@ Optional extras: `api`, `parquet`, `redis`, `mcp`, `lsp`, `gpg`, `otel`,
 (XML-DSig signing), for example `python -m pip install "pain001[rules,upload]"`.
 
 ```bash
-# Development checkout
+# Development checkout and Unix manpage / shell completions
 git clone https://github.com/sebastienrousseau/pain001.git
 cd pain001
 poetry install --all-extras --with dev,docs
+make PREFIX="$HOME/.local" install
 
 # Published container (CLI and REST API)
 docker pull ghcr.io/sebastienrousseau/pain001:latest
@@ -86,8 +87,9 @@ docker pull ghcr.io/sebastienrousseau/pain001:latest
 
 Docker runs as a non-root user. Mount a writable directory at `/data` and use
 `-w /data`; `generate -t pain.001.001.03 -d payments.csv -o output` writes into
-an output **directory**, not a filename. No distro package or standalone native
-binary is claimed; see [packaging](docs/packaging.md).
+an output **directory**, not a filename. Recipes for deb, rpm, Homebrew, AUR
+and Nix live under [`pkg/`](pkg/); no Repology tracking or standalone static
+binary (`musl`) is claimed for the pure-Python CLI, see [packaging](docs/packaging.md).
 
 ### As a GitHub Action
 
@@ -101,7 +103,7 @@ permissions:
   security-events: write   # for the SARIF upload
 steps:
   - uses: actions/checkout@v7
-  - uses: sebastienrousseau/pain001@v0.0.96
+  - uses: sebastienrousseau/pain001@v0.0.97
     with:
       files: "payments/**/*.xml"
       scheme: sepa-sct
@@ -114,10 +116,13 @@ Inputs and outputs are listed in [action.yml](action.yml) and the
 
 ## Requirements
 
-Python **3.11 or newer**; CI tests Python 3.11–3.14 on Linux. Development uses
-Python 3.12 and Poetry. Optional integrations require their extras and, for
-GPG, the system GnuPG executable. No distro-system-Python compatibility is
-claimed. See [toolchain policy](docs/POLICIES.md).
+| Requirement | Minimum toolchain | Policy and CI enforcement |
+| :--- | :--- | :--- |
+| Python | 3.11 or newer | Tested across Python 3.11-3.14 on Linux and macOS in CI; floor raises only after upstream EOL under [ADR-0004](docs/adr/0004-python-floor-policy.md) and [toolchain policy](docs/POLICIES.md) |
+| Poetry | 2.x (development) | `poetry.lock` committed and checked by CI |
+| Optional GnuPG | system `gpg` | Required only when using the `gpg` encrypted-input extra |
+
+No distro-system-Python compatibility is claimed.
 
 ---
 
@@ -299,8 +304,8 @@ poetry run make docs
 ```
 
 The coverage floor is **100% line and branch**. `make check` runs lint,
-coverage, security, complexity ceilings and corpus checks; `make type` is a separate required gate.
-Pull requests also run mutation testing, benchmarks, SDK and container checks.
+coverage, security, complexity ceilings, dependency baseline, fuzz corpus replay and schema corpus checks; `make type` is a separate required gate.
+Pull requests also run ClusterFuzzLite, mutation testing, benchmarks, API compatibility, link checks, SDK and container checks.
 See [DEVELOPMENT.md](DEVELOPMENT.md) for the complete gate map and
 [CONTRIBUTING.md](CONTRIBUTING.md) for signed commits and DCO.
 
@@ -316,10 +321,10 @@ No fixed test count is advertised because it changes with the branch.
 Report security problems privately, never in a public issue.
 
 Untrusted inbound XML uses hardened parsing and rendered XML is XSD-validated.
-The build uses locked dependencies and audited CI installation inputs. Actions
+The build uses locked dependencies, a committed dependency baseline that may only shrink, and audited CI installation inputs. Actions
 are SHA-pinned except the explicitly accepted SLSA generator `v2.1.0` references
 required for upstream provenance verification; see the [security audit](docs/code-scanning-audit.md).
-Atheris and Hypothesis exercise validation paths; no OSS-Fuzz integration is claimed.
+ClusterFuzzLite, Atheris, Hypothesis and a committed regression corpus exercise validation paths on every push.
 
 The maintainer-approved solo workflow requires PRs, status checks, conversation
 resolution and administrator enforcement, but zero mandatory approving reviews
@@ -338,7 +343,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 [Developer guide](DEVELOPMENT.md) ·
 [Ecosystem map](#the-pain001-ecosystem)
 
-Also see [architecture](ARCHITECTURE.md), [support](SUPPORT.md),
+Also see [implementation plan](docs/IMPLEMENTATION-PLAN.md), [migration guide](docs/MIGRATION.md), [architecture](ARCHITECTURE.md), [support](SUPPORT.md),
 [release process](RELEASING.md), [changelog](CHANGELOG.md),
 [issue acceptance](docs/issue-audit.md) and [security audit](docs/code-scanning-audit.md).
 
@@ -348,7 +353,7 @@ Also see [architecture](ARCHITECTURE.md), [support](SUPPORT.md),
 
 Versions advance one step at a time on the `0.0.x` line, with `0.1.0` after
 `0.0.999`; only the maintainer opens a release. The current release
-is 0.0.96; publication requires approved release PRs and signed release tags.
+is 0.0.97; publication requires approved release PRs and signed release tags.
 
 Generated XML changes for identical input, required fields, CLI/REST/MCP
 contracts and plugin contracts are breaking changes. They must be announced
@@ -364,3 +369,5 @@ incidental dependency updates.
 
 Dual-licensed under [Apache-2.0](LICENSE-APACHE) OR [MIT](LICENSE-MIT), at your
 option. See [LICENSE](LICENSE). Dependencies retain their own licences.
+
+Copyright &copy; 2023-2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>.

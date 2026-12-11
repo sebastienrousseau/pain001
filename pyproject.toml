@@ -37,7 +37,7 @@ dynamic = [
 ]
 
 [tool.poetry]
-version = "0.0.96"
+version = "0.0.97"
 description = "Pain001 is a Python Library for Automating ISO 20022-Compliant Payment Files Using CSV Data."
 authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 readme = "README.md"
@@ -441,4 +441,7 @@ also_copy = [
     "conformance",
     # tests/test_ci_surfaces.py reads the Action and the pre-commit hooks.
     "action.yml", ".pre-commit-hooks.yaml",
+    # tests/test_standards_l3_contracts.py reads L3 compliance and packaging surfaces.
+    ".compliance.yml", "GNUmakefile", "dependency-baseline.json", "fuzz", "pkg",
+    "AGENTS.md", "DCO.txt", "MAINTAINERS.md", "CODE_OF_CONDUCT.md",
 ]

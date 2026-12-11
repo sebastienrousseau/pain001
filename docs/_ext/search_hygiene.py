@@ -86,6 +86,7 @@ def render_stub(base_url: str, target: str) -> str:
         "  </head>\n"
         "  <body>\n"
         f'    <p>This page has moved to <a href="{url}">{url}</a>.</p>\n'
+        '    <footer><p>&copy; 2023-2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. Pain001.</p></footer>\n'
         "  </body>\n"
         "</html>\n"
     )

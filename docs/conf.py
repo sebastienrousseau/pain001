@@ -14,7 +14,7 @@ import pain001
 sys.path.insert(0, str(Path(__file__).parent / "_ext"))
 
 project = "Pain001"
-copyright = "2023-2026, Pain001. All rights reserved."
+copyright = "2023-2026 Sebastien Rousseau. Pain001."
 author = "Sebastien Rousseau"
 release = pain001.__version__
 

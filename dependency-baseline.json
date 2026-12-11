@@ -1,0 +1,33 @@
+{
+  "poetry_lock_packages": 192,
+  "direct_dependencies": 24,
+  "fuzz_only_approved": [
+    "atheris"
+  ],
+  "inventory": {
+    "camt053": "Optional sibling ISO 20022 camt.053 bank statement parser integration",
+    "cel-python": "Optional rules extra: request-local Common Expression Language policy evaluation",
+    "certifi": "Optional Mozilla CA bundle for TLS verification",
+    "click": "Core CLI command-tree and shell-completion framework",
+    "cryptography": "Optional sign/upload extras: vetted RSA/ECDSA primitives for XML-DSig and SSH keys (AGENTS.md section 11.3)",
+    "defusedxml": "Core hardened XML parser mitigating XXE and entity-expansion attacks",
+    "fastapi": "Optional api extra: REST API routing and OpenAPI schema generation",
+    "holidays": "Optional rules extra: target-rail banking calendar lookups",
+    "jinja2": "Core deterministic XML template rendering engine",
+    "jsonschema": "Core JSON Schema 2020-12 validation for records, configs, twins and faces",
+    "lxml": "Optional fast/sign extras: libxml2 XSD and canonical XML C14N acceleration",
+    "mcp": "Optional mcp extra: in-tree Model Context Protocol server transport",
+    "opentelemetry-api": "Optional otel extra: tracing span interface",
+    "opentelemetry-exporter-otlp-proto-http": "Optional otel extra: OTLP HTTP span exporter",
+    "opentelemetry-sdk": "Optional otel extra: tracing SDK runtime",
+    "paramiko": "Optional upload extra: SSHv2 / SFTP transport over vetted cryptography",
+    "pyarrow": "Optional parquet extra: Apache Parquet columnar payment input reader",
+    "pygls": "Optional lsp extra: in-tree Language Server Protocol stdio server",
+    "python-gnupg": "Optional gpg extra: subprocess wrapper around system GnuPG binary",
+    "pyyaml": "Core YAML configuration, scenario DSL and policy loader",
+    "redis": "Optional redis extra: multi-replica REST API rate-limit and job store",
+    "rich": "Core CLI diagnostic formatting on stderr",
+    "uvicorn": "Optional api extra: ASGI HTTP server for pain001 serve",
+    "xmlschema": "Core pure-Python W3C XSD 1.0/1.1 validator for bundled ISO 20022 schemas"
+  }
+}

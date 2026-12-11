@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-.PHONY: release-check format lint type test cov sec complexity demo pr check perf slos clean docs help tollgate-deps tollgate-xsd tollgate-idempotency tollgate-envparity tollgates face-contracts test-publications ecosystem-check
+.PHONY: release-check format lint type test cov sec complexity deps-baseline fuzz-corpus man completions linkcheck api reproducible demo pr check perf slos clean docs help tollgate-deps tollgate-xsd tollgate-idempotency tollgate-envparity tollgates face-contracts test-publications ecosystem-check
 
 # Color output
 RED := \033[0;31m
@@ -232,7 +232,42 @@ docs:
 	@poetry install --with docs -q
 	@poetry run sphinx-build -W --keep-going -b html docs docs/_build/html
 	@poetry run python scripts/check_docs_sitemap.py docs/_build/html
+	@poetry run python scripts/check_links.py --site docs/_build/html
 	@echo "$(GREEN)✓ Docs built to docs/_build/html$(NC)"
+
+linkcheck:
+	@echo "$(YELLOW)Checking Markdown relative links...$(NC)"
+	@python3 scripts/check_links.py
+
+api:
+	@echo "$(YELLOW)Checking public Python API compatibility against latest tag...$(NC)"
+	@python3 scripts/check_api.py
+
+deps-baseline:
+	@echo "$(YELLOW)Checking third-party dependency baseline...$(NC)"
+	@python3 scripts/check_dependencies.py
+
+fuzz-corpus:
+	@echo "$(YELLOW)Replaying committed fuzz seed corpus...$(NC)"
+	@poetry run python scripts/replay_fuzz_corpus.py
+
+man:
+	@echo "$(YELLOW)Generating pain001(1) manpage from Click definitions...$(NC)"
+	@poetry run python scripts/gen_cli_docs.py --man-out build/man/pain001.1
+
+completions:
+	@echo "$(YELLOW)Generating bash, zsh and fish shell completions...$(NC)"
+	@poetry run python scripts/gen_cli_docs.py --completions-dir build/completions
+
+reproducible:
+	@echo "$(YELLOW)Verifying byte-identical reproducible wheel and sdist...$(NC)"
+	@rm -rf build/repro-a build/repro-b
+	@SOURCE_DATE_EPOCH=$$(git log -1 --format=%ct) poetry build --output build/repro-a
+	@SOURCE_DATE_EPOCH=$$(git log -1 --format=%ct) poetry build --output build/repro-b
+	@(cd build/repro-a && shasum -a 256 * > ../repro-a.sha256)
+	@(cd build/repro-b && shasum -a 256 * > ../repro-b.sha256)
+	@diff -u build/repro-a.sha256 build/repro-b.sha256
+	@echo "$(GREEN)✓ Reproducible build verified$(NC)"
 
 # The README demo: the Quick Start, recorded in a throwaway directory.
 demo:
@@ -341,7 +376,7 @@ slos: lint type test perf
 	@echo "$(GREEN)✓ All SLOs verified$(NC)"
 
 # --- Full quality gate (blocking) ---
-check: lint cov test-publications sec complexity corpus-coverage
+check: lint cov test-publications sec complexity deps-baseline fuzz-corpus linkcheck api corpus-coverage
 	@echo "$(GREEN)✓ Full quality gate passed$(NC)"
 
 # The publication checker has its own coverage source. The package's full

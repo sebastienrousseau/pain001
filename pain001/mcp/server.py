@@ -21,39 +21,133 @@ client does not share the server's filesystem.
 
 Run it with::
 
-    pain001-mcp
+    pain001-mcp-builtin
 """
 
 import csv
 import io
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ResourceNotFoundError, ToolError
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
-from pain001 import generate_xml_string, validate_scheme
+from pain001 import __version__, generate_xml_string, validate_scheme
 from pain001.constants import TEMPLATES_DIR, valid_xml_types
+from pain001.exceptions import Pain001Error
 from pain001.validation.corrections import (
     suggest_record_fix as _suggest_record_fix,
 )
 from pain001.validation.schema_validator import SchemaValidator
+from pain001.validation.schemes import PROFILES
 
-mcp = MCPServer("pain001")
+
+class McpInputError(ToolError, ValueError):
+    """Actionable MCP tool input error that also satisfies ValueError callers."""
+
+
+class McpResourceError(ResourceNotFoundError, ValueError):
+    """Unknown MCP resource error that also satisfies ValueError callers."""
+
+
+_PURE_READ = ToolAnnotations(
+    read_only_hint=True,
+    destructive_hint=False,
+    idempotent_hint=True,
+    open_world_hint=False,
+)
+
+_SUPPORTED_TYPES: list[str] = sorted(valid_xml_types)
+_SUPPORTED_PROFILES: list[str] = sorted(PROFILES)
+
+_MessageType = Annotated[
+    str,
+    Field(
+        description=(
+            "Supported ISO 20022 message type identifier "
+            "(call list_supported_versions for valid values)."
+        ),
+        examples=["pain.001.001.03"],
+        json_schema_extra={"enum": _SUPPORTED_TYPES},
+    ),
+]
+_Rows = Annotated[
+    list[dict[str, Any]],
+    Field(
+        description=(
+            "Inline payment transaction records as dictionaries matching "
+            "the message type columns from inspect_template."
+        ),
+        examples=[[{"id": "MSG-1", "date": "2026-09-18T09:00:00"}]],
+    ),
+]
+_Profile = Annotated[
+    str,
+    Field(
+        description=(
+            "Payment scheme rulebook profile name or comma-separated list "
+            "(for example 'sepa-sct')."
+        ),
+        examples=["sepa-sct"],
+        json_schema_extra={"enum": _SUPPORTED_PROFILES},
+    ),
+]
+_Record = Annotated[
+    dict[str, Any],
+    Field(
+        description=(
+            "Single payment record dictionary to inspect for safe "
+            "non-financial character or length patches."
+        ),
+        examples=[{"remittance_information": "Invoice 1"}],
+    ),
+]
+_ValidationError = Annotated[
+    dict[str, Any],
+    Field(
+        description=(
+            "Structured validation error dictionary containing field and "
+            "rule keys."
+        ),
+        examples=[{"field": "remittance_information", "rule": "CHARSET"}],
+    ),
+]
+
+mcp = MCPServer("pain001", version=__version__)
 
 
 def _require_message_type(message_type: str) -> None:
-    """Reject an unsupported message type.
+    """Reject an unsupported tool message type with actionable guidance.
 
     Args:
         message_type: The ISO 20022 message type to check.
 
     Raises:
-        ValueError: If the message type is not supported.
+        McpInputError: If the message type is not supported.
     """
     if message_type not in valid_xml_types:
         supported = ", ".join(valid_xml_types)
-        raise ValueError(
-            f"Unsupported message type '{message_type}'. "
-            f"Supported: {supported}"
+        raise McpInputError(
+            f"Unsupported message_type '{message_type}'. "
+            f"Call list_supported_versions and specify one of: {supported}."
+        )
+
+
+def _require_resource_message_type(message_type: str) -> None:
+    """Reject an unsupported resource message type.
+
+    Args:
+        message_type: The ISO 20022 message type to check.
+
+    Raises:
+        McpResourceError: If the message type is not supported.
+    """
+    if message_type not in valid_xml_types:
+        supported = ", ".join(valid_xml_types)
+        raise McpResourceError(
+            f"Unsupported message_type '{message_type}'. "
+            f"Supported: {supported}."
         )
 
 
@@ -70,7 +164,11 @@ def _bundled_paths(message_type: str) -> tuple[str, str]:
     return str(base / "template.xml"), str(base / f"{message_type}.xsd")
 
 
-@mcp.tool()
+@mcp.tool(
+    title="List supported ISO 20022 versions",
+    description="List every bundled ISO 20022 pain.001 and pain.008 message type.",
+    annotations=_PURE_READ,
+)
 def list_supported_versions() -> list[str]:
     """List every ISO 20022 message type Pain001 can generate.
 
@@ -80,8 +178,12 @@ def list_supported_versions() -> list[str]:
     return list(valid_xml_types)
 
 
-@mcp.tool()
-def inspect_template(message_type: str) -> dict[str, Any]:
+@mcp.tool(
+    title="Inspect message template columns",
+    description="Return the payment-row column names expected by an ISO 20022 message type.",
+    annotations=_PURE_READ,
+)
+def inspect_template(message_type: _MessageType) -> dict[str, Any]:
     """Return the payment-row columns a message type expects.
 
     Args:
@@ -89,7 +191,6 @@ def inspect_template(message_type: str) -> dict[str, Any]:
 
     Returns:
         A dict with the message type and its required column names.
-        Raises ``ValueError`` for an unsupported message type.
     """
     _require_message_type(message_type)
     sample = TEMPLATES_DIR / message_type / "template.csv"
@@ -98,10 +199,12 @@ def inspect_template(message_type: str) -> dict[str, Any]:
     return {"message_type": message_type, "columns": columns}
 
 
-@mcp.tool()
-def generate_payment_file(
-    message_type: str, rows: list[dict[str, Any]]
-) -> str:
+@mcp.tool(
+    title="Generate validated ISO 20022 XML",
+    description="Generate XSD-validated ISO 20022 XML from inline payment record dicts.",
+    annotations=_PURE_READ,
+)
+def generate_payment_file(message_type: _MessageType, rows: _Rows) -> str:
     """Generate validated ISO 20022 XML from inline payment rows.
 
     Args:
@@ -112,18 +215,31 @@ def generate_payment_file(
         The validated XML document as a string.
 
     Raises:
-        ValueError: If the message type is not supported or rows are empty.
+        McpInputError: If the message type is unsupported or rows fail validation.
     """
     _require_message_type(message_type)
     if not rows:
-        raise ValueError("rows must not be empty")
+        raise McpInputError(
+            "rows must contain at least one payment record; "
+            f"call inspect_template('{message_type}') for required columns."
+        )
     template, xsd = _bundled_paths(message_type)
-    return generate_xml_string(rows, message_type, template, xsd)
+    try:
+        return generate_xml_string(rows, message_type, template, xsd)
+    except (Pain001Error, ValueError) as err:
+        raise McpInputError(
+            f"Invalid rows for message_type '{message_type}': {err}. "
+            "Call validate_payment_data and inspect_template to check required fields."
+        ) from err
 
 
-@mcp.tool()
+@mcp.tool(
+    title="Validate payment rows against schema",
+    description="Dry-run validate inline payment rows against an ISO 20022 message schema.",
+    annotations=_PURE_READ,
+)
 def validate_payment_data(
-    message_type: str, rows: list[dict[str, Any]]
+    message_type: _MessageType, rows: _Rows
 ) -> dict[str, Any]:
     """Validate payment rows against the message type's schema (dry run).
 
@@ -133,8 +249,7 @@ def validate_payment_data(
 
     Returns:
         A dict with ``is_valid``, ``total_rows``, ``valid_rows``, and a
-        list of ``errors`` (field, message). Raises ``ValueError`` for an
-        unsupported message type.
+        list of ``errors`` (field, message).
     """
     _require_message_type(message_type)
     validator = SchemaValidator(message_type)
@@ -152,22 +267,36 @@ def validate_payment_data(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    title="Validate payment rows against scheme rulebook",
+    description="Validate inline payment rows against SEPA or domestic rail rulebooks.",
+    annotations=_PURE_READ,
+)
 def validate_payment_scheme(
-    rows: list[dict[str, Any]], profile: str = "sepa-sct"
+    rows: _Rows, profile: _Profile = "sepa-sct"
 ) -> dict[str, Any]:
     """Validate rows against a payment-scheme rulebook (e.g. SEPA).
 
     Args:
         rows: Payment rows as a list of dicts.
-        profile: The scheme profile name (``sepa-sct``, ``sepa-sdd``, ``sepa-b2b``, ``sepa-inst``, ``xborder-ct``, or ``anti-duplicate``), or several comma-separated to run them together.
+        profile: The scheme profile name (``sepa-sct``, ``sepa-sdd``,
+            ``sepa-b2b``, ``sepa-inst``, ``xborder-ct``, or
+            ``anti-duplicate``), or several comma-separated.
 
     Returns:
         A dict with ``profile``, ``is_valid``, and structured
-        ``violations`` (rule, message, field, remediation). Raises
-        ``ValueError`` for an unknown profile.
+        ``violations`` (rule, message, field, remediation).
+
+    Raises:
+        McpInputError: For an unknown scheme profile.
     """
-    result = validate_scheme(rows, profile)
+    try:
+        result = validate_scheme(rows, profile)
+    except ValueError as err:
+        allowed = ", ".join(_SUPPORTED_PROFILES)
+        raise McpInputError(
+            f"Unknown profile '{profile}': {err}. Allowed values: {allowed}."
+        ) from err
     return {
         "profile": result.profile,
         "is_valid": result.is_valid,
@@ -175,11 +304,15 @@ def validate_payment_scheme(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    title="Suggest review-only record fixes",
+    description="Suggest deterministic review-only patches for non-financial record fields.",
+    annotations=_PURE_READ,
+)
 def suggest_record_fix(
-    record: dict[str, Any],
-    validation_error: dict[str, Any],
-    message_type: str = "pain.001.001.03",
+    record: _Record,
+    validation_error: _ValidationError,
+    message_type: _MessageType = "pain.001.001.03",
 ) -> dict[str, Any]:
     """Suggest deterministic, review-only patches to non-financial fields.
 
@@ -189,13 +322,17 @@ def suggest_record_fix(
         message_type: Bundled schema used for authoritative field limits.
 
     Returns:
-        Candidate patches, or a structured cannot_autofix reason. Never
-        proposes IBAN, BIC, account, amount or currency changes.
+        Candidate patches, or a structured cannot_autofix reason.
     """
+    _require_message_type(message_type)
     return _suggest_record_fix(record, validation_error, message_type)
 
 
-@mcp.resource("pain001://schema/{message_type}")
+@mcp.resource(
+    "pain001://schema/{message_type}",
+    title="ISO 20022 XSD schema",
+    description="Official ISO 20022 XSD schema text for a bundled pain message type.",
+)
 def schema_resource(message_type: str) -> str:
     """Return the official XSD schema text for a message type.
 
@@ -203,16 +340,20 @@ def schema_resource(message_type: str) -> str:
         message_type: The ISO 20022 message type.
 
     Returns:
-        The XSD schema contents. Raises ``ValueError`` for an unsupported
-        message type.
+        The XSD schema contents.
     """
-    _require_message_type(message_type)
+    _require_resource_message_type(message_type)
     xsd = TEMPLATES_DIR / message_type / f"{message_type}.xsd"
     return xsd.read_text(encoding="utf-8")
 
 
-@mcp.prompt()
-def build_payment_batch(message_type: str = "pain.001.001.03") -> str:
+@mcp.prompt(
+    title="Build a compliant payment batch",
+    description="Guided workflow prompt for assembling and validating a payment batch.",
+)
+def build_payment_batch(
+    message_type: _MessageType = "pain.001.001.03",
+) -> str:
     """Guided prompt for assembling a compliant payment batch.
 
     Args:

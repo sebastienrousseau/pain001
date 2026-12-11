@@ -91,6 +91,8 @@ Contents
    development
    ecosystem-publications
    packaging
+   MIGRATION
+   IMPLEMENTATION-PLAN
    adr/README
 
 .. toctree::
