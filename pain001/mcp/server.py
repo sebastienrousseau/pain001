@@ -279,7 +279,9 @@ def validate_payment_scheme(
 
     Args:
         rows: Payment rows as a list of dicts.
-        profile: The scheme profile name, or several comma-separated.
+        profile: The scheme profile name (``sepa-sct``, ``sepa-sdd``,
+            ``sepa-b2b``, ``sepa-inst``, ``xborder-ct``, or
+            ``anti-duplicate``), or several comma-separated.
 
     Returns:
         A dict with ``profile``, ``is_valid``, and structured
