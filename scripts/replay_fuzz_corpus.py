@@ -9,6 +9,7 @@ corpus even on platforms or environments where libFuzzer/Atheris is absent
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from pathlib import Path
 
@@ -41,10 +42,8 @@ def replay_one(seed: Path) -> None:
         raise AssertionError(f"non-idempotent charset sanitisation on {seed}")
 
     if seed.suffix == ".xml":
-        try:
+        with contextlib.suppress(ValueError):
             check_document(raw)
-        except ValueError:
-            pass
 
 
 def main() -> int:
