@@ -7,10 +7,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.97] - 2026-12-11
+
+### Added
+
+- `docs/IMPLEMENTATION-PLAN.md` (`# pain001 - Plan`), the canonical
+  family implementation plan covering `pain001` and its thirteen
+  companion repositories under `IMPLEMENTATION-PLAN-TEMPLATE.md`, with
+  `ROADMAP.md` marked superseded.
+- `.compliance.yml` (`tier: L3`, `criticality: core`), `GNUmakefile`
+  Unix FHS staging contract (`PREFIX` and `DESTDIR`), build-time
+  `pain001(1)` manpage and `bash`/`zsh`/`fish` completion generation
+  from Click definitions (`scripts/gen_cli_docs.py`), `docs/MIGRATION.md`
+  and distro packaging recipes under `pkg/`.
+- ClusterFuzzLite continuous PR fuzzing (`.clusterfuzzlite/`,
+  `.github/workflows/cflite-pr.yml`) alongside deterministic seed-corpus
+  replay (`fuzz/corpus/`, `scripts/replay_fuzz_corpus.py`), an in-house
+  AST public-API breakage gate (`scripts/check_api.py`), a non-increasing
+  lockfile dependency baseline (`dependency-baseline.json`,
+  `scripts/check_dependencies.py`), local Markdown and built-HTML author
+  attribution verification (`scripts/check_links.py`), reproducible
+  dual-build verification (`make reproducible`), and devcontainer smoke
+  verification in CI.
 
 ### Changed
 
+- Release 0.0.97 in lockstep with the pain001 suite, aligning all
+  fourteen ecosystem repositories with `standards` v0.0.19 at Tier L3.
+- Canonical `PR-TEMPLATE.md` adopted at
+  `.github/pull_request_template.md`, README visual demo served from
+  `cloudcdn.pro` (`demo-0.0.97.gif`), minimum-toolchain policy table
+  added under `## Requirements`, and `rel="author"` copyright
+  attribution rendered across every built HTML page.
 - docs.pain001.com is served by Cloudflare Workers static assets
   instead of GitHub Pages. `wrangler.jsonc` defines the
   `pain001-docs-preview` Worker on workers.dev and, under
@@ -27,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `https://docs.pain001.com/api-reference`; the
   `sebastienrousseau.github.io/pain001` address served by GitHub Pages
   is retired.
+- Trust the CachyOS signing key in `KEYS.asc` and use the GitHub noreply
+  contact address consistently across package metadata.
 
 ## [0.0.96] - 2026-12-06
 

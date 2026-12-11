@@ -89,6 +89,8 @@ jobs:
         run: python -m pip install --require-hashes -r .github/requirements/complexity.txt
       - name: Check complexity against the baseline
         run: python scripts/check_complexity.py
+      - name: Check non-increasing dependency baseline
+        run: python scripts/check_dependencies.py
 
   # XML-DSig interop (ADR-0012): pain001, signxml and xmlsec1 sign and
   # verify each other's signatures for every algorithm pain001 supports.
@@ -228,6 +230,49 @@ jobs:
         uses: ./.github/actions/build-dist # zizmor: ignore[self-repository] actionlint rejects $/
         with:
           version: ${{ steps.version.outputs.version }}
+
+  install-smoke:
+    name: Staged install & README install snippet (${{ matrix.os }})
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: abatilo/actions-poetry@3765cf608f2d4a72178a9fc5b918668e542b89b1 # v4.0.0
+      - run: poetry install --no-interaction
+      - name: Staged GNUmakefile install and fuzz corpus replay
+        run: |
+          poetry run make DESTDIR="$RUNNER_TEMP/stage" install
+          test -s "$RUNNER_TEMP/stage/usr/local/bin/pain001"
+          test -s "$RUNNER_TEMP/stage/usr/local/share/man/man1/pain001.1"
+          test -s "$RUNNER_TEMP/stage/usr/local/share/bash-completion/completions/pain001"
+          test -s "$RUNNER_TEMP/stage/usr/local/share/zsh/site-functions/_pain001"
+          test -s "$RUNNER_TEMP/stage/usr/local/share/fish/vendor_completions.d/pain001.fish"
+          poetry run make fuzz-corpus
+          poetry run pytest -o addopts='' tests/test_documentation_accuracy.py -k readme_quick_start
+
+  devcontainer:
+    name: Devcontainer Docker build smoke check
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build .devcontainer image and verify toolchain
+        run: |
+          python3 -c "import json; json.load(open('.devcontainer/devcontainer.json'))"
+          docker build -f .devcontainer/Dockerfile -t pain001-devcontainer:smoke .devcontainer
+          docker run --rm pain001-devcontainer:smoke python3 --version
+          docker run --rm pain001-devcontainer:smoke make --version
 
   # 4a. RELEASE BUILD (Only on Tags)
   #

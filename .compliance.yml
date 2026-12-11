@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Workspace compliance declaration (AGENTS.md section 5.1).
+tier: L3
+criticality: core
+owner: sebastienrousseau

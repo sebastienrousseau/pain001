@@ -1,11 +1,12 @@
 {
   "name": "pain001",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  "build": {
+    "dockerfile": "Dockerfile"
   },
-  "postCreateCommand": "pipx install poetry && poetry install --all-extras --with dev,docs && poetry run pre-commit install && make lint",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" }
+  },
+  "postCreateCommand": "pip install poetry && poetry install --all-extras --with dev,docs",
   "customizations": {
     "vscode": {
       "extensions": [

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+Package: python3-pain001
+Version: 0.0.97-1
+Section: python
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.11), python3-click, python3-defusedxml, python3-jinja2, python3-jsonschema, python3-yaml, python3-rich, python3-xmlschema
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Homepage: https://pain001.com
+Description: Generate and validate ISO 20022 payment files from tabular data
+ Python library and CLI generating XSD-validated ISO 20022 pain.001 and
+ pain.008 XML payment initiation documents from CSV, SQLite, JSON, JSONL
+ and Parquet inputs.

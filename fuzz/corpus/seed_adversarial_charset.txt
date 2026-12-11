@@ -1,0 +1,1 @@
+=CMD|' /C calc'!A0	mixed-script-éüñ-NUL-boundary

@@ -69,6 +69,7 @@ jobs:
           # bundle and the schema is well-formed JSON.
           grep -q '@scalar/api-reference' docs/_build/html/api-reference.html
           python -c "import json; json.load(open('docs/_build/html/openapi.json'))"
+          python scripts/check_links.py --site docs/_build/html
 
       - name: ❯ Upload artifact 📤
         if: github.event_name != 'pull_request'

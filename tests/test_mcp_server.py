@@ -14,10 +14,13 @@
 
 """Tests for the Pain001 MCP server tools, resources, and prompt."""
 
+import asyncio
+
 import pytest
 
 pytest.importorskip("mcp")
 
+from pain001 import __version__  # noqa: E402
 from pain001.constants import TEMPLATES_DIR  # noqa: E402
 from pain001.csv.load_csv_data import load_csv_data  # noqa: E402
 from pain001.mcp import server  # noqa: E402
@@ -42,7 +45,7 @@ class TestMcpTools:
 
     def test_inspect_template_unknown(self) -> None:
         """An unknown message type is rejected."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="list_supported_versions"):
             server.inspect_template("pain.999.999.99")
 
     def test_generate_payment_file(self) -> None:
@@ -53,8 +56,13 @@ class TestMcpTools:
 
     def test_generate_payment_file_empty(self) -> None:
         """Empty rows are rejected."""
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="inspect_template"):
             server.generate_payment_file("pain.001.001.03", [])
+
+    def test_generate_payment_file_invalid_rows(self) -> None:
+        """Malformed payment rows raise an actionable McpInputError."""
+        with pytest.raises(ValueError, match="validate_payment_data"):
+            server.generate_payment_file("pain.001.001.03", [{"id": "only"}])
 
     def test_generate_payment_file_unknown_type(self) -> None:
         """An unknown message type is rejected."""
@@ -67,6 +75,14 @@ class TestMcpTools:
         assert result["total_rows"] == len(_ROWS)
         assert "errors" in result
 
+    def test_validate_payment_data_invalid_rows(self) -> None:
+        """Reports flattened row errors when validation fails."""
+        result = server.validate_payment_data(
+            "pain.001.001.03", [{"id": "only"}]
+        )
+        assert result["is_valid"] is False
+        assert result["errors"]
+
     def test_validate_payment_data_unknown_type(self) -> None:
         """An unknown message type is rejected."""
         with pytest.raises(ValueError):
@@ -77,6 +93,29 @@ class TestMcpTools:
         result = server.validate_payment_scheme(_ROWS, profile="sepa-sct")
         assert result["profile"] == "sepa-sct"
         assert "violations" in result
+
+    def test_validate_payment_scheme_unknown_profile(self) -> None:
+        """Unknown scheme profiles raise an actionable McpInputError."""
+        with pytest.raises(ValueError, match="Allowed values"):
+            server.validate_payment_scheme(_ROWS, profile="unknown-profile")
+
+    def test_suggest_record_fix(self) -> None:
+        """Suggests review-only patches or cannot_autofix reasons."""
+        result = server.suggest_record_fix(
+            {"remittance_information": "Invoice 1"},
+            {"field": "remittance_information", "rule": "CHARSET"},
+            message_type="pain.001.001.03",
+        )
+        assert isinstance(result, dict)
+
+    def test_suggest_record_fix_unknown_type(self) -> None:
+        """Rejects unsupported message_type in suggest_record_fix."""
+        with pytest.raises(ValueError, match="list_supported_versions"):
+            server.suggest_record_fix(
+                {"remittance_information": "Invoice 1"},
+                {"field": "remittance_information", "rule": "CHARSET"},
+                message_type="pain.999.999.99",
+            )
 
     def test_schema_resource(self) -> None:
         """Returns the XSD text for a message type."""
@@ -94,7 +133,17 @@ class TestMcpTools:
         assert "inspect_template" in prompt
         assert "generate_payment_file" in prompt
 
-    def test_server_registered(self) -> None:
-        """The MCPServer instance exists and is runnable."""
+    def test_server_registered_and_passmcp_metadata_complete(self) -> None:
+        """The MCPServer reports version, annotations, and described parameters."""
         assert server.mcp.name == "pain001"
+        assert server.mcp.version == __version__
         assert hasattr(server.mcp, "run")
+        tools = asyncio.run(server.mcp.list_tools())
+        assert len(tools) == 6
+        for tool in tools:
+            assert tool.annotations is not None
+            assert tool.annotations.read_only_hint is True
+            assert tool.annotations.destructive_hint is False
+            props = tool.input_schema.get("properties", {})
+            for param_name, prop in props.items():
+                assert prop.get("description"), f"{tool.name}.{param_name}"

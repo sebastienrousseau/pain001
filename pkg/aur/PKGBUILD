@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=python-pain001
+pkgver=0.0.97
+pkgrel=1
+pkgdesc="Generate and validate ISO 20022 payment files from tabular data"
+arch=('any')
+url="https://pain001.com"
+license=('Apache-2.0' 'MIT')
+depends=('python>=3.11' 'python-click' 'python-defusedxml' 'python-jinja' 'python-jsonschema' 'python-yaml' 'python-rich' 'python-xmlschema')
+makedepends=('python-build' 'python-installer' 'python-poetry-core' 'python-wheel')
+source=("https://github.com/sebastienrousseau/pain001/releases/download/v${pkgver}/pain001-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "pain001-${pkgver}"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "pain001-${pkgver}"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 LICENSE-APACHE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  install -Dm644 LICENSE-MIT -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

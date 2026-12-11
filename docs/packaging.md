@@ -28,21 +28,37 @@ and `holidays`, `cryptography`); the core installs without any of them.
 
 - `pyproject.toml` declares ranges; `poetry.lock` pins the development
   and test environment and is what CI installs.
+- `dependency-baseline.json` records the locked dependency count and
+  direct runtime dependency inventory; CI refuses any unapproved
+  increase (`make deps-baseline`).
 - `requirements.txt` and `.github/requirements/*.txt` are hash-pinned
   (`pip install --require-hashes`) for the Docker image and CI jobs
   and are regenerated with `pip-compile`.
 - The lock is audited on every push (`pip-audit`) and reviewed on
   dependency changes (GitHub dependency review).
 
-## Building from source
+## Building from source and Unix install contract
 
 ```bash
 git clone https://github.com/sebastienrousseau/pain001
 cd pain001
 git checkout v<version>         # a signed tag; see KEYS.asc
 python -m pip install build
-python -m build                 # produces dist/*.whl and dist/*.tar.gz
+SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) python -m build
 ```
+
+`GNUmakefile` provides the FHS staging contract (`PREFIX`, default
+`/usr/local`, and `DESTDIR`) for the generated `pain001.1` manpage and
+shell completions (`bash`, `zsh`, `fish`), generated at build time from
+the Click CLI tree by `scripts/gen_cli_docs.py`:
+
+```bash
+make DESTDIR=/tmp/stage PREFIX=/usr install
+```
+
+Distribution recipes for Debian (`pkg/deb/`), RPM (`pkg/rpm/`), Arch AUR
+(`pkg/aur/`), Homebrew (`pkg/brew/`) and Nix (`pkg/nix/`) live under
+[`pkg/`](https://github.com/sebastienrousseau/pain001/tree/main/pkg).
 
 The sdist does not contain the tests. Run them from the tagged git
 checkout, with every extra and the development dependencies from the lock:
@@ -71,17 +87,20 @@ from any working directory. Zipped installs are not supported: the XSD
 loader needs real files. Your own data files must still be under the
 current working directory.
 
-## Signature and provenance verification
+## Signature, reproducibility and provenance verification
 
 Release tags are SSH-signed with the key in [KEYS.asc](https://github.com/sebastienrousseau/pain001/blob/main/KEYS.asc).
-Release assets on GitHub carry SHA-256 sums, a CycloneDX SBOM and SLSA
-provenance; the container image on GHCR carries a build attestation.
+Wheel and sdist builds are reproducible under `SOURCE_DATE_EPOCH` and
+verified by `make reproducible` and `ci.yml` (`dist` job).
+Release assets on GitHub carry SHA-256 sums, CycloneDX and SPDX SBOMs,
+and SLSA Build Level 3 provenance; the container image on GHCR uses
+digest-pinned base images and carries a build attestation.
 Commands are in [pkg/VERIFY.md](https://github.com/sebastienrousseau/pain001/blob/main/pkg/VERIFY.md).
 
-## What is not shipped
+## Repology and standalone binaries
 
-There are no deb, rpm, Homebrew, AUR or Nix packages maintained by the
-project yet, and no pre-built single-file binaries: the CLI is a Python
-entry point. The container image is the supported non-PyPI channel.
-If you package `pain001` for a distribution, please open an issue so
-the README can point at it.
+`pain001` is pure Python; standalone `musl` static binaries do not apply
+to the Python package (the container image on GHCR is the self-contained
+runtime artifact). No upstream Repology listing across >=2 distributions
+is claimed yet; packagers adopting the recipes under `pkg/` are invited
+to open an issue so the Repology badge can be added once tracked.

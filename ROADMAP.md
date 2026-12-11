@@ -2,6 +2,9 @@
 
 # Pain001 Roadmap
 
+> **Superseded on 2026-12-11** by [pain001 - Plan](docs/IMPLEMENTATION-PLAN.md).
+> Kept until the owner deletes it; do not act on it.
+
 ## Mission
 
 A robust, secure, high-performance ISO 20022 payment library with a
