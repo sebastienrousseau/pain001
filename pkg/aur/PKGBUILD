@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 pkgname=python-pain001
-pkgver=0.0.97
+pkgver=0.0.98
 pkgrel=1
 pkgdesc="Generate and validate ISO 20022 payment files from tabular data"
 arch=('any')

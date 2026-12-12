@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 Name:           python-pain001
-Version:        0.0.97
+Version:        0.0.98
 Release:        1%{?dist}
 Summary:        Generate and validate ISO 20022 payment files from tabular data
 License:        Apache-2.0 OR MIT

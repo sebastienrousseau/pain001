@@ -9,17 +9,17 @@ Repository Standard table in section 5).
 
 **Deterministic ISO 20022 validation and lockstep engineering across fourteen repositories are firmly established; completing pending registry publications, continuous ClusterFuzzLite gates and external co-maintainer review stand between pain001 and 10.**
 
-This audit covers `sebastienrousseau/pain001` at `8929c93` (release `v0.0.96`, preparing `v0.0.97`) and its thirteen lockstep companion repositories on 2026-12-11 against `standards` v0.0.19, `REPO-STANDARD.md`, `MCP-SERVER-STANDARD.md` and `WEBSITE-STANDARD.md`. The Engineering Scorecard averages **8.0 / 10** today and the Repository Standard averages **8.4 / 10** after the `v0.0.97` standards rollout. Remaining gaps to 10 are completing the six pending `v0.0.96` / `v0.0.97` companion release tags, tightening mutation efficacy variance toward 90%, adding inbound twin deserialisation, and recruiting a second maintainer to lift the solo-review ceiling.
+This audit covers `sebastienrousseau/pain001` at `a2d245a` (release `v0.0.97` live across all 14 repositories, preparing `v0.0.98`) and its thirteen lockstep companion repositories on 2026-12-11 against `standards` v0.0.19, `REPO-STANDARD.md`, `MCP-SERVER-STANDARD.md` and `WEBSITE-STANDARD.md`. The Engineering Scorecard averages **8.0 / 10** today and the Repository Standard averages **8.4 / 10** after the `v0.0.97` standards rollout. Remaining gaps to 10 are tightening mutation efficacy variance toward 90%, adding inbound twin deserialisation, and recruiting a second maintainer to lift the solo-review ceiling.
 
 | Field | Value |
 | --- | --- |
 | Status | Accepted |
 | As of | 2026-12-11 |
-| Baseline | `sebastienrousseau/pain001` at `8929c93`, release `v0.0.96`; `v0.0.97` prepared on `feat/v0.0.97` |
+| Baseline | `sebastienrousseau/pain001` at `a2d245a`, release `v0.0.97`; `v0.0.98` prepared on `feat/v0.0.98` |
 | Family | `pain001`, `pain001-fast`, `pain001-loader-mt101`, `pain001-loader-xlsx`, `pain001-lsp`, `pain001-mcp`, `pain001-mockbank`, `pain001-plugin-template`, `pain001-sdk-cpp`, `pain001-sdk-dotnet`, `pain001-sdk-go`, `pain001-sdk-java`, `pain001-sdk-rust`, `pain001.github.io` |
 | Owner | Sebastien Rousseau |
-| Next review | 2027-01-10 or the `v0.0.98` release, whichever comes first |
-| Plan version | 2 (history in section 14) |
+| Next review | 2027-01-10 or the `v0.0.99` release, whichever comes first |
+| Plan version | 3 (history in section 14) |
 | View | <https://claude.ai/artifact/DGfkAAC22pEyju44kskoo7> |
 
 **Key Figures:**
@@ -48,29 +48,30 @@ Scored by Antigravity on 2026-12-11 from the repository and live GitHub evidence
 
 ### Status on 2026-12-11
 
-`v0.0.97` is prepared on `feat/v0.0.97` across `pain001` and its thirteen companion repositories to align the entire ecosystem with `standards` v0.0.19 at L3 compliance. Core `pain001` adds this in-repository family plan (`docs/IMPLEMENTATION-PLAN.md`), `.compliance.yml` (`tier: L3`), ClusterFuzzLite PR fuzzing with deterministic seed-corpus replay in `make check`, an AST public-API breakage checker (`make api`), a committed dependency baseline (`dependency-baseline.json`), Unix `GNUmakefile` installation with generated manpage and shell completions, canonical `PR-TEMPLATE.md`, `cloudcdn.pro` README demo asset links, and author attribution links across every built HTML documentation page. `pain001-mcp` consolidates rare read-only inspection tool pairs down to 25 tools or fewer per `MCP-SERVER-STANDARD.md` section 4, and open Dependabot updates on `pain001-mockbank` and `pain001-lsp` are folded into their `feat/v0.0.97` branches.
+`v0.0.97` shipped across all fourteen repositories on 2026-12-11 (PyPI, crates.io, Maven Central, NuGet, Go module proxy, VS Code Marketplace, MCP Registry, GHCR and GitHub Releases). `v0.0.98` is prepared on `feat/v0.0.98` across `pain001` and its thirteen companion repositories (paired with `cloudcdn.pro` `v0.0.38`) to harmonise every primary `README.md` in style, accuracy, tone of voice, 14-member ecosystem inventory, live manual links and `rel="author"` attribution, and to serve canonical per-repository logos (`clients/<project>/v1/logos/<project>.svg`) and refreshed `demo-0.0.98.gif` screens from `cloudcdn.pro`.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
-| Release | `v0.0.96` on 8 members (2026-12-06 to 2026-12-08); 6 companions at `v0.0.95` awaiting tag or approval; `v0.0.97` prepared on `feat/v0.0.97` | `python3 scripts/check_ecosystem.py`, `gh release list`, 2026-12-11 |
-| Default branch CI | Core gates green at `8929c93`; `Suite Consistency` red until the 6 pending tags complete; `pain001-sdk-java` `Docs` fixed on `feat/v0.0.97` | `gh run list --branch main`, 2026-12-11 |
+| Release | `v0.0.97` live across all 14 members (2026-12-11); `v0.0.98` prepared on `feat/v0.0.98` | `make ecosystem-check VERSION=0.0.97`, `gh release list`, 2026-12-11 |
+| Default branch CI | 13 of 14 `origin/main` heads green; `pain001.github.io` `tablet /try/` Lighthouse LCP margin hardened on `feat/v0.0.98` | `gh run list --branch main`, 2026-12-11 |
 | Open alerts | 0 Dependabot, 0 code scanning, 0 secret scanning across all 14 repositories | `gh api repos/sebastienrousseau/<repo>/{dependabot,code-scanning,secret-scanning}/alerts?state=open`, 2026-12-11 |
-| Open issues and PRs | 0 open issues across all 14 repositories; 8 Dependabot PRs (`pain001-lsp` #142-#143, `pain001-mockbank` #74-#79) folded into `feat/v0.0.97` | `gh issue list`, `gh pr list`, 2026-12-11 |
+| Open issues and PRs | 0 open issues and 0 open Dependabot PRs across all 14 repositories | `gh issue list`, `gh pr list`, 2026-12-11 |
 | OpenSSF Scorecard | 8.4 on `pain001` (recorded at `v0.0.96`); solo-maintainer ceiling on `Code-Review` | `pain001.github.io/data/claims.yml` verified 2026-12-08 against `api.securityscorecards.dev` |
 | Coverage | 100.0% line and branch enforced floor | `make test` (`--cov-branch --cov-fail-under=100`), 2026-12-11 |
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
-| P0.1 Complete suite publication parity | Next | `scripts/check_ecosystem.py`, handover script `/tmp/pain001/complete-v0.0.96.sh` and `v0.0.97` rollout | Owner merges `feat/v0.0.97` PRs and pushes signed tags |
-| P0.2 Align all 14 repositories to `standards` v0.0.19 L3 | Partial | `feat/v0.0.97` branches across all 14 repositories + `cloudcdn.pro` worktree | Merge `cloudcdn.pro` asset PR and the 14 `feat/v0.0.97` PRs |
-| P0.3 Consolidate `pain001-mcp` surface to 25 tools or fewer | Partial | `pain001-mcp` `feat/v0.0.97` branch and `glama.json` | Publish `v0.0.97` and re-sync Glama release |
-| P0.4 Fold open Dependabot PRs and fix `pain001-sdk-java` Docs | Partial | `pain001-mockbank`, `pain001-lsp` and `pain001-sdk-java` `feat/v0.0.97` branches | Merge PRs and close superseded Dependabot PRs |
+| P0.1 Complete suite publication parity | Done | `v0.0.97` tagged and published across all 14 repositories on 2026-12-11 | Verified live across every registry |
+| P0.2 Align all 14 repositories to `standards` v0.0.19 L3 | Done | Tier `L3` gates, `GNUmakefile`, ClusterFuzzLite and `pkg/` merged in `v0.0.97` | Maintained on every push |
+| P0.3 Consolidate `pain001-mcp` surface to 25 tools or fewer | Done | 24 tools shipped in `pain001-mcp` `v0.0.97`, `passmcp` 100/100 Grade A | Re-sync Glama after `v0.0.98` |
+| P0.4 Fold open Dependabot PRs and fix `pain001-sdk-java` Docs | Done | Merged in `v0.0.97`; GitHub Pages `workflow` enabled across companions | None |
+| P0.5 Harmonise all 14 READMEs and `cloudcdn.pro` logos/demos | Next | `feat/v0.0.98` across all 14 repositories + `cloudcdn.pro` `feat/v0.0.38` | Merge `cloudcdn.pro` `v0.0.38` and release `v0.0.98` across the 14 repositories |
 | P1.1 Inbound twin deserialisation (ADR-0005 Phase D) | Open | Outbound twins and faces shipped in `v0.0.69` and `v0.0.78` | Build inbound parser, loss/rejection report and round-trip corpus tests |
 | P1.2 Raise mutation floor from 85% to 90% | Open | `Makefile` `MUTATION_FLOOR ?= 85`, `mutation-baseline.json` | Eliminate test order/timing variance and kill remaining XML/corpus survivors |
 | P1.3 External plugin-author contract validation (#179) | Open | `pain001/plugins/`, `pain001-plugin-template` | Independent external plugin author validation before freezing `1.0` contract |
 | P2.1 Differential bank-guideline conformance harness | Open | `pain001/schematron/`, `pain001/corpus/` | Opt-in offline differential harness against licensed bank MyStandards packages |
 
-**Next:** Merge the `cloudcdn.pro` demo-asset PR and the `v0.0.97` Wave 1 release PRs (`pain001` core first), tag `v0.0.97`, then complete Wave 2 PyPI floor bumps and verify `make ecosystem-check` returns 0 across all 14 repositories.
+**Next:** Merge `cloudcdn.pro` `v0.0.38` and the `v0.0.98` Wave 1 release PRs (`pain001` core first), tag `v0.0.98`, complete Wave 2/3 PyPI floor bumps, verify every `origin/main` branch and tag workflow finishes 100% green, and confirm `make ecosystem-check VERSION=0.0.98` returns 0.
 
 ### Earlier Status
 
@@ -591,3 +592,4 @@ Repository facts read on 2026-12-11 at `pain001` `8929c93` and companion `origin
 | --- | --- | --- |
 | 1 | 2026-11-29 | Initial family roadmap and external Claude artifact indexed in `standards/docs/PLANS.md` |
 | 2 | 2026-12-11 | Adopted canonical `IMPLEMENTATION-PLAN-TEMPLATE.md` (`# pain001 - Plan`) in-tree at `docs/IMPLEMENTATION-PLAN.md`, audited all 14 family repositories at `v0.0.96`, recorded D1-D8 and F1-F10, and mapped the `v0.0.97` L3 compliance rollout |
+| 3 | 2026-12-11 | Recorded `v0.0.97` publication completion across all 14 repositories and opened `v0.0.98` (P0.5) for full README harmonisation, canonical `cloudcdn.pro` per-repository logos and refreshed `demo-0.0.98.gif` recordings |

@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cloudcdn.pro/pain001/v1/images/demo-0.0.97.gif" alt="pain001 demo: write the starter payments.csv, validate it, generate an XSD-validated pain.001.001.03 file and show its group header" width="100%" />
+  <img src="https://cloudcdn.pro/pain001/v1/images/demo-0.0.98.gif" alt="pain001 demo: write the starter payments.csv, validate it, generate an XSD-validated pain.001.001.03 file and show its group header" width="100%" />
 </p>
 
 ---
@@ -35,7 +35,7 @@
 
 **The Pain001 ecosystem**
 
-- [The Pain001 ecosystem](#the-pain001-ecosystem): core, MCP, LSP, loaders, scaffold, mockbank, native extension and website
+- [The Pain001 ecosystem](#the-pain001-ecosystem): core, MCP, LSP, loaders, scaffold, mockbank, native extension, website and five typed SDKs
 
 **Library reference**
 
@@ -65,7 +65,7 @@
 python -m pip install pain001
 ```
 
-> **Latest release: v0.0.97**: ISO 20022 pain.001 and pain.008 files
+> **Latest release: v0.0.98**: ISO 20022 pain.001 and pain.008 files
 > generated from CSV, SQLite, JSON, JSON Lines and Parquet and validated
 > against the official XSD, for Python 3.11+. Each companion publication
 > is verified separately by the ecosystem audit.
@@ -103,7 +103,7 @@ permissions:
   security-events: write   # for the SARIF upload
 steps:
   - uses: actions/checkout@v7
-  - uses: sebastienrousseau/pain001@v0.0.97
+  - uses: sebastienrousseau/pain001@v0.0.98
     with:
       files: "payments/**/*.xml"
       scheme: sepa-sct
@@ -353,7 +353,7 @@ Also see [implementation plan](docs/IMPLEMENTATION-PLAN.md), [migration guide](d
 
 Versions advance one step at a time on the `0.0.x` line, with `0.1.0` after
 `0.0.999`; only the maintainer opens a release. The current release
-is 0.0.97; publication requires approved release PRs and signed release tags.
+is 0.0.98; publication requires approved release PRs and signed release tags.
 
 Generated XML changes for identical input, required fields, CLI/REST/MCP
 contracts and plugin contracts are breaking changes. They must be announced
