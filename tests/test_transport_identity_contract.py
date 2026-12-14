@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import dsa, ed25519, rsa
+from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
 
 # paramiko is the optional "upload" extra; skip, not fail, without it.
 paramiko = pytest.importorskip("paramiko")
@@ -203,12 +203,9 @@ def test_a_certificate_alone_is_refused_verbatim() -> None:
 def test_a_dsa_key_is_refused_by_its_filename(tmp_path: Path) -> None:
     """The refusal starts with the key file's own name."""
     path = tmp_path / "id_dsa"
-    path.write_bytes(
-        dsa.generate_private_key(1024).private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormat.TraditionalOpenSSL,
-            serialization.NoEncryption(),
-        )
+    path.write_text(
+        "-----BEGIN DSA PRIVATE KEY-----\nAAAA\n-----END DSA PRIVATE KEY-----\n",
+        encoding="ascii",
     )
     with pytest.raises(ValueError) as error:
         identity.load_identity(str(path))
