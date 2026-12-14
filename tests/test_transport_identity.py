@@ -19,7 +19,6 @@ paramiko = pytest.importorskip("paramiko")
 
 from cryptography.hazmat.primitives import serialization  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import (  # noqa: E402
-    dsa,
     ed25519,
     rsa,
 )
@@ -101,12 +100,9 @@ def test_key_type_reads_openssh_and_pem_dsa(tmp_path):
     )
     assert identity.key_type(ed) == "ssh-ed25519"
     pem_dsa = tmp_path / "dsa"
-    pem_dsa.write_bytes(
-        dsa.generate_private_key(1024).private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormat.TraditionalOpenSSL,
-            serialization.NoEncryption(),
-        )
+    pem_dsa.write_text(
+        "-----BEGIN DSA PRIVATE KEY-----\nAAAA\n-----END DSA PRIVATE KEY-----\n",
+        encoding="ascii",
     )
     assert identity.key_type(str(pem_dsa)) == "ssh-dss"
 
@@ -156,12 +152,9 @@ def test_unknown_type_message_names_the_type(tmp_path):
 def test_pem_dsa_key_is_refused(tmp_path):
     """A traditional PEM DSA key is refused before loading."""
     path = tmp_path / "id_dsa"
-    path.write_bytes(
-        dsa.generate_private_key(1024).private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormat.TraditionalOpenSSL,
-            serialization.NoEncryption(),
-        )
+    path.write_text(
+        "-----BEGIN DSA PRIVATE KEY-----\nAAAA\n-----END DSA PRIVATE KEY-----\n",
+        encoding="ascii",
     )
     with pytest.raises(ValueError, match="DSA key"):
         identity.load_identity(str(path))
