@@ -105,7 +105,7 @@ redis = {version = ">=8.2.0,<9", optional = true}
 python-gnupg = {version = ">=0.5.7,<1", optional = true}
 # XML-DSig signing and verification (sign_xml_document,
 # verify_xml_signature, --xml-sign-key) import it at call time.
-cryptography = {version = ">=50.0.2,<51", optional = true}
+cryptography = {version = ">=51.0.1,<52", optional = true}
 # opentelemetry-api <= 1.45.1 has GHSA-mf5v-w3w3-f6cg (quadratic-time
 # traceparent parsing). The floor sits on all three so the SDK, which pins
 # the API exactly, cannot pull an affected release; fastapi also depends
