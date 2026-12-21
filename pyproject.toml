@@ -179,7 +179,7 @@ optional = true
 
 [tool.poetry.group.docs.dependencies]
 sphinx = "~9.0.4"
-pydata-sphinx-theme = {version = "^0.24.0", python = ">=3.11.5"}
+pydata-sphinx-theme = {version = "^0.25.0", python = ">=3.11.5"}
 sphinx-autodoc-typehints = "^3.6.1"
 sphinx-design = "^0.8.0"
 myst-parser = "^5.2.0"
