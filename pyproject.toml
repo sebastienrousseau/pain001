@@ -151,7 +151,7 @@ filelock = ">=4.3.2"
 # msgpack comes in through cachecontrol (pip-audit). CVE-2026-114613
 # affects msgpack < 1.2.3; the floor keeps every affected release from resolving.
 msgpack = ">=1.2.3"
-ruff = "^0.17.5"
+ruff = "^0.17.7"
 types-defusedxml = "^0.7.0"
 types-paramiko = "^5.1.0.20261122"
 types-pyyaml = "^6.0.12.20261206"
