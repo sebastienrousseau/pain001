@@ -1,5 +1,7 @@
-# Sphinx 9.1+ requires Python >= 3.13; <9.1 matches ~9.0.4 in pyproject.toml.
-sphinx<9.1
+# CVE-2026-144963 and CVE-2026-144966 affect docutils < 0.23.1; Sphinx >= 9.2
+# supports docutils >= 0.23.1 and targets Python >= 3.13.
+sphinx>=9.2,<10
+docutils>=0.23.1
 pydata-sphinx-theme
 sphinx-design
 myst-parser[linkify]

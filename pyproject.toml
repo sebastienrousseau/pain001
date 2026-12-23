@@ -140,18 +140,18 @@ fakeredis = ">=2.41.0,<3"
 pytest = "^9.2.0"
 pytest-cov = "^7.0.0"
 pytest-benchmark = "^5.3.1"
-pytest-xdist = "^3.0.0"
+pytest-xdist = "^3.9.0"
 mypy = "^2.4.1"
 bandit = "^1.9.4"
 # pip-audit pulls in filelock (through cachecontrol). filelock <= 4.2.0 has
 # GHSA-9vhv-jxww-xfm5, GHSA-567q-5qvw-pf92 and GHSA-v4x8-3wr5-3wq8; the
 # floor keeps every affected release from resolving.
 pip-audit = ">=2.7,<3.0"
-filelock = ">=4.3.2"
+filelock = ">=4.5.3"
 # msgpack comes in through cachecontrol (pip-audit). CVE-2026-114613
 # affects msgpack < 1.2.3; the floor keeps every affected release from resolving.
 msgpack = ">=1.2.3"
-ruff = "^0.17.5"
+ruff = "^0.17.7"
 types-defusedxml = "^0.7.0"
 types-paramiko = "^5.1.0.20261122"
 types-pyyaml = "^6.0.12.20261206"
@@ -162,10 +162,10 @@ complexipy = {version = "^9.0.0", python = "<3.16"}
 mutmut = "^3.9.0"
 hypothesis = "^6.170.32"
 memory-profiler = "^0.61.0"
-# Sphinx 9.1+ requires Python >= 3.13; ~9.0.4 keeps one version across 3.11-3.14.
-sphinx = "~9.0.4"
-sphinx-rtd-theme = "^3.1.0"
-sphinx-autodoc-typehints = "^3.6.1"
+# CVE-2026-144963 and CVE-2026-144966 affect docutils < 0.23.1 (pulled in by
+# twine -> readme-renderer); Sphinx >= 9.2 supports docutils >= 0.23.1 and
+# requires Python >= 3.13, so Sphinx lives in the optional docs group below.
+docutils = ">=0.23.1"
 pip-licenses = "^5.5.5"
 twine = "^7.0.0"
 types-jsonschema = "^4.26.0.20261006"
@@ -178,17 +178,17 @@ pydoclint = "^0.12.0"
 optional = true
 
 [tool.poetry.group.docs.dependencies]
-sphinx = "~9.0.4"
-pydata-sphinx-theme = {version = "^0.24.0", python = ">=3.11.5"}
-sphinx-autodoc-typehints = "^3.6.1"
-sphinx-design = "^0.8.0"
-myst-parser = "^5.2.0"
+sphinx = {version = ">=9.2,<10", python = ">=3.13"}
+docutils = {version = ">=0.23.1", python = ">=3.13"}
+pydata-sphinx-theme = {version = "^0.25.0", python = ">=3.13"}
+sphinx-autodoc-typehints = {version = "^3.6.1", python = ">=3.13"}
+sphinx-design = {version = "^0.8.0", python = ">=3.13"}
+myst-parser = {version = "^5.2.0", python = ">=3.13"}
 # pydata-sphinx-theme pulls in soupsieve (through beautifulsoup4).
-# GHSA-4j63-6c4x-wfg4 and GHSA-mmhr-3c5m-f64f affect soupsieve < 4.0.0, and
-# soupsieve >= 4.0 requires Python >= 3.11.5; gating both in the optional docs
-# group keeps every affected release out of poetry.lock while preserving ^3.11
-# for the runtime package and dev suite.
-soupsieve = {version = ">=4.1.4", python = ">=3.11.5"}
+# GHSA-4j63-6c4x-wfg4 and GHSA-mmhr-3c5m-f64f affect soupsieve < 4.0.0;
+# gating the Sphinx stack on Python >= 3.13 keeps docutils >= 0.23.1 and
+# soupsieve >= 4.1.4 in poetry.lock while preserving ^3.11 for runtime/dev.
+soupsieve = {version = ">=4.1.4", python = ">=3.13"}
 
 [build-system]
 # One backend, the version .github/requirements/release.txt and
