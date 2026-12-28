@@ -188,7 +188,7 @@ myst-parser = {version = "^5.2.0", python = ">=3.13"}
 # GHSA-4j63-6c4x-wfg4 and GHSA-mmhr-3c5m-f64f affect soupsieve < 4.0.0;
 # gating the Sphinx stack on Python >= 3.13 keeps docutils >= 0.23.1 and
 # soupsieve >= 4.1.4 in poetry.lock while preserving ^3.11 for runtime/dev.
-soupsieve = {version = ">=4.1.4", python = ">=3.13"}
+soupsieve = {version = ">=4.1.6", python = ">=3.13"}
 
 [build-system]
 # One backend, the version .github/requirements/release.txt and
