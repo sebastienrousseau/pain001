@@ -160,7 +160,7 @@ types-setuptools = "^84.2.0"
 radon = "^6.0.1"
 complexipy = {version = "^9.0.0", python = "<3.16"}
 mutmut = "^3.9.0"
-hypothesis = "^6.170.32"
+hypothesis = "^6.177.1"
 memory-profiler = "^0.61.0"
 # CVE-2026-144963 and CVE-2026-144966 affect docutils < 0.23.1 (pulled in by
 # twine -> readme-renderer); Sphinx >= 9.2 supports docutils >= 0.23.1 and
