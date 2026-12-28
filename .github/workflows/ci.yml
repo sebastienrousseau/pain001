@@ -469,7 +469,7 @@ jobs:
       # updates the existing release and replaces its files, where
       # `gh release create` fails because the release already exists.
       - name: ❯ Create GitHub Release # zizmor: ignore[superfluous-actions] gh fails on a re-run
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           # The family's release title is "<project> <version>", never the
           # bare tag: without `name` the action titles it "v0.0.N".
